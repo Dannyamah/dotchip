@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DotChip Council Report</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1d2330; --muted:#5b6476; --line:#e3e7ee; --soft:#f6f8fb; --accent:#2f5bd3; --good:#1f8a4c; --warn:#b26a00; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#12151b; --fg:#e7ebf2; --muted:#9aa4b5; --line:#2a303b; --soft:#1a1f27; --accent:#7ea2ff; --good:#5cc98a; --warn:#e0a34a; --bad:#ef7b73; } }
+  :root[data-theme="dark"] { --bg:#12151b; --fg:#e7ebf2; --muted:#9aa4b5; --line:#2a303b; --soft:#1a1f27; --accent:#7ea2ff; --good:#5cc98a; --warn:#e0a34a; --bad:#ef7b73; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 16px 56px; }
+  h1 { font-size:1.6rem; margin:0 0 6px; } h2 { font-size:1.15rem; margin:28px 0 10px; } h3 { font-size:1rem; margin:0 0 6px; }
+  .q { color:var(--muted); margin:0 0 20px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:16px 18px; background:var(--soft); }
+  .verdict { border-left:4px solid var(--accent); }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:.8rem; font-weight:600; border:1px solid var(--line); }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .y { color:var(--good); font-weight:600; } .m { color:var(--warn); font-weight:600; } .n { color:var(--bad); font-weight:600; }
+  details { border:1px solid var(--line); border-radius:8px; margin:8px 0; padding:10px 14px; }
+  summary { cursor:pointer; font-weight:600; }
+  ul { padding-left:20px; margin:6px 0; } li { margin:4px 0; }
+  footer { color:var(--muted); font-size:.85rem; margin-top:40px; border-top:1px solid var(--line); padding-top:12px; }
+  .scroll { overflow-x:auto; }
+</style>
+</head>
+<body>
+<main>
+<h1>DotChip council report</h1>
+<p class="q">Question: Is DotChip (human-readable names for DeWEB sites on X Layer) strong enough for the top 6, ideally 1st, of X Layer TapeOut Accelerate? What should change?</p>
+
+<div class="card verdict">
+  <h3>Verdict</h3>
+  <p><strong>Build it, reframed, with half the scope.</strong> As originally specced it's a good entry, most likely top 11 or 3rd prize. Lead with <em>"publish and name"</em>: a newcomer gets a live, named, on-chain site in about 2 minutes. Names, the resolver and reverse lookup are the lasting asset underneath. Keep one small policy-circuit interface as the answer to the innovation criterion. With that change, and live with 20 or more real registrations on judging day, it's a credible top-6 entry.</p>
+  <p><strong>Do first:</strong> message every live DeWEB site owner today (FabX's directory hardcodes only 12 sites): "Want a free name, yes or no?" On the same day, ask the TapeOut team about HashPort and a TapeKit pull request. 10 or more yeses keeps names prominent; fewer makes publish-and-name the whole pitch.</p>
+</div>
+
+<h2>Where each advisor landed</h2>
+<div class="scroll">
+<table>
+  <tr><th>Advisor</th><th>Outcome</th><th>Fix 1: policy circuits</th><th>Fix 2: publish and claim</th><th>Gateway</th></tr>
+  <tr><td>Contrarian</td><td class="m">3rd place</td><td class="n">No users</td><td class="y">Make it the product</td><td>Redirect all</td></tr>
+  <tr><td>First Principles</td><td class="m">Solid, not 1st</td><td class="m">Sidebar only</td><td class="y">Make it the product</td><td>Redirect all</td></tr>
+  <tr><td>Expansionist</td><td class="y">1st if framed big</td><td class="y">Headline</td><td class="y">Adopt</td><td>—</td></tr>
+  <tr><td>Outsider</td><td class="m">Good, not 1st</td><td class="n">Cut</td><td class="y">Make it the product</td><td>—</td></tr>
+  <tr><td>Executor</td><td class="m">Top 6 possible</td><td class="y">Small but real</td><td class="n">Cut (one template at most)</td><td class="y">Proxy TapeKit, redirect FabX</td></tr>
+</table>
+</div>
+<p class="q">Peer review: all 5 reviewers rated the <strong>Executor</strong> strongest, and all 5 rated the <strong>Expansionist</strong> as having the biggest blind spot.</p>
+
+<h2>Where the council agrees</h2>
+<ul>
+  <li>Good, not 1st place, as specced.</li>
+  <li>Demand is the deciding unknown. Three advisors set the same kill threshold independently: fewer than 10 owners saying yes.</li>
+  <li>The pricing circuit is decoration. Never pitch it as the innovation.</li>
+  <li>Cut commit–reveal, auctions, the TapeSend field, other chains, and SDK and indexer polish.</li>
+  <li>Stay live through judging; entries found offline have been set aside before.</li>
+</ul>
+
+<h2>Where it clashes</h2>
+<ul>
+  <li><strong>Publish and claim:</strong> four say make it the product; the Executor says cut it because you don't control the pipeline. Resolution: use TapeKit's <code>SiteRegistry.putFile</code>, a direct contract call you fully control, with one template.</li>
+  <li><strong>Policy circuits:</strong> five different positions. Build it small; show it briefly.</li>
+  <li><strong>Ambition:</strong> naming every TapeOut project and other teams' entries without asking reads as squatting.</li>
+</ul>
+
+<h2>Blind spots caught in peer review</h2>
+<ul>
+  <li><strong>The demo breaks itself:</strong> a 302 redirect puts <code>1858-2-323.tapekit.org</code> back in the address bar. Proxy TapeKit sites; redirect only FabX sites, to keep owners' FAB traffic rewards.</li>
+  <li><strong>Staged payouts:</strong> write believable post-hackathon milestones.</li>
+  <li><strong>OKB access:</strong> non-crypto users need gas. Sponsor or relay first registrations.</li>
+  <li><strong>Domain trust:</strong> wildcard subdomains attract phishing reports. Add an abuse and blocklist policy, a fallback domain, auto-renew and brand reservations.</li>
+  <li><strong>Certificates:</strong> the free plan covers one subdomain level, so subnames must be <code>x-ada.dotchip.xyz</code>.</li>
+  <li><strong>Decentralisation:</strong> native TapeKit resolution through a pull request, plus the FabX directory reading the registry, is the real answer. Ask now.</li>
+  <li><strong>HashPort:</strong> ask directly and position as complementary.</li>
+</ul>
+
+<h2>Full advisor responses</h2>
+<details><summary>Contrarian: probably 3rd place</summary><p>It competes with the judges' own product (HashPort), and a rented domain plus one Worker reintroduces centralisation. The market may not exist; a free first year means zero revenue during review. Fix 1 is a real circuit with no users. Fix 2 is the actual product. Cut commit–reveal, the reverse registrar, auctions, the TapeSend field, the SDK and the Service Worker fork. Test: DM every site owner (fewer than 10 yeses means pivot) and ask TapeOut about the HashPort conflict.</p></details>
+<details><summary>First Principles: what DeWEB lacks is sites and visitors, not names</summary><p>A tidy ENS clone for a city with no residents. TapeOut and FabX earn when NAND is burned, containers are opened and traffic arrives; a product that creates sites adds to all three. Flip it: "zero to a live, named, on-chain website in 2 minutes." Policy circuits as a sidebar. Cut commit–reveal, reverse lookup, auctions, TapeSend, the decorative pricing circuit and the byte-verifying gateway. Test: count sites, DM owners, hand-walk 5 non-crypto Nigerians through publishing.</p></details>
+<details><summary>Expansionist: the missing identity layer, so 1st if framed big</summary><p>Name every circuit and container. Make subname policy circuits the headline (programmable namespaces). Frame publish-and-claim as "Namecheap plus Squarespace for DeWEB". Push pay, message and host from one name. Cut auctions, the indexer polish and other chains.</p></details>
+<details><summary>Outsider: looks like a URL shortener</summary><p>The registry's depth is invisible in a 3-minute video; two names for one thing (<code>ada.chip</code> or <code>ada.dotchip.xyz</code>?); "why not ENS?" goes unanswered; nobody is visibly asking for it. Cut policy circuits; make "a live on-chain website with a real name in 60 seconds" the product. Test: show a 60-second demo to 5 people outside crypto.</p></details>
+<details><summary>Executor: top 6 possible; about 40 days of scope for 19</summary><p>A 302 redirect undoes the demo, so proxy TapeKit sites and redirect FabX sites. 48-hour test: a wildcard Worker with a hardcoded map, plus counting and DMing site owners. Keep a small policy interface with two example circuits; cut publish-and-claim beyond one template; cut commit–reveal, the SDK, the indexer, the TapeSend field and the PR until later. Schedule: days 3–8 contracts, 9–12 Worker and app, 13–15 policies, 16–17 users, 18 video, 19 buffer.</p></details>
+
+<footer>Council run 18 Nov 2026 on the DotChip plan (deweb-names/docs/BUILD_PLAN.md). Five advisors, five anonymised peer reviews, chairman synthesis. A full on-chain DeWEB site count was still running when this report was written. Full transcript: council-transcript-20261118.md.</footer>
+</main>
+</body>
+</html>

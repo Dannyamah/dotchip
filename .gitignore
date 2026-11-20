@@ -1,0 +1,21 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.key
+keystore/
+
+# node
+node_modules/
+dist/
+.wrangler/
+
+# foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/31337/
+
+# os / editors
+.DS_Store
+.vscode/
+.idea/
