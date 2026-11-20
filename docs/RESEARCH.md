@@ -7,7 +7,7 @@ Checked on 18 Nov 2026 against X Layer mainnet (chain ID 196), TapeKit's source 
 | Piece | Address (X Layer) | What it does | Human-readable names? |
 |---|---|---|---|
 | TapeKit SiteRegistry (proxy) | `0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6` | Stores a site's bytes on-chain, keyed by container. Write with `putFile` / `appendChunk` / `setFallback`; read with `read` / `fileInfo` / `pathCount`. | No |
-| FabX DeWEB registry (proxy) | `0x687A4B7d5468b652D87E5A3Fc02da0d76EEDD04D` | Stores an IPFS CID per container through `site(container) → (cid, version, publisher, publishedAt)` and `publish(...)`. Served at `https://r1-{container}-deweb.fabx.tech`. | No |
+| FabX DeWEB registry (proxy) | `0x687A4B7d5468b652D87E5A3Fc02da0d76EEDD04D` | Stores an IPFS CID per container through `site(container) → (cid, version, publisher, publishedAt)` and `publish(...)`. Served at `https://r1-{container}-deweb.fabx.tech`, where `{container}` is the address **without `0x`, lowercase** (with `0x` FabX answers "Unknown application host"; verified 20 Nov 2026). | No |
 | DomainBinding (proxy) | `0x68809Fd2fb343aA57D0aeB7f33Defe477c9666f9` (implementation `0x5ebf29b8…47df`, owner `0xE4fc…283d`) | A payment ledger of "activation" per (name, container) pair. Payments aren't unique: several containers can pay for the same string. **`monthlyFee()` returns 0 on X Layer.** | No (it isn't a registry) |
 | Native site names | (no contract) | `<circuit ID>.<chain code>.<processor number>.tape`, e.g. `1858.2.323.tape`. The gateway host is `1858-2-323.tapekit.org`. | No: numbers only |
 | TapeKit kernel `parseInput` | (no contract) | Accepts numeric names, container addresses and `processor#ID`. Rejects everything else ("MUST NOT guess"). | No |
@@ -49,3 +49,10 @@ The TapeOut team has confirmed that native human-readable names are not on their
 
 - Soulink placed 2nd at Build X Season 1 with paid `.agent` names on X Layer (ERC-721, paid in USDC).
 - ENS is the reference design: registry plus resolver plus registrar, with expiry, a grace period and reverse records.
+
+## Gateway findings (20 Nov 2026)
+
+- `tapekit.org` doesn't serve site content: every host returns a Service Worker boot page, and the browser reads the chain itself. A DotChip proxy therefore reads SiteRegistry directly, using TapeKit's MIT kernel (`createKernel({ networks: [XLAYER_MAINNET] })` → `resolve` → `openSite().get(path)`), the same path as TapeKit's own `-open` server tier.
+- `1858.2.323` is **not** a TapeKit site: its TapeKit container (`0x9f8d…158e`) isn't opened. FabX's directory lists token #1858 with a different container (`0x5284…996E`) that has a FabX IPFS site. The FabX "legacy cohort" are FabX sites, not TapeKit sites.
+- Live TapeKit site on X Layer for tests: `1.2.344` (processor #344 "testtheWho", container `0xc173…940e`, 15 files).
+- FabX sites with a CID (checked via `site(container)`): `0x5284…996E` (#1858), `0x017e…3259` (#2180, the game 像素小跳跳), `0xdB80…a561` (#2197).

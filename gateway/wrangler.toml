@@ -1,0 +1,13 @@
+# DotChip gateway. Deploy: npx wrangler login (once), then npm run deploy.
+name = "dotchip-gateway"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+compatibility_flags = ["nodejs_compat"]  # the kernel has an unreached node:crypto fallback
+
+# Live only once dotchip.xyz shows "Active" in Cloudflare. Both need the proxied (orange-cloud)
+# AAAA 100:: records for @ and * that are already in the zone.
+routes = [
+  { pattern = "dotchip.xyz/*", zone_name = "dotchip.xyz" },
+  { pattern = "*.dotchip.xyz/*", zone_name = "dotchip.xyz" },
+]
