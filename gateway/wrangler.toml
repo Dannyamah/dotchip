@@ -11,3 +11,7 @@ routes = [
   { pattern = "dotchip.xyz/*", zone_name = "dotchip.xyz" },
   { pattern = "*.dotchip.xyz/*", zone_name = "dotchip.xyz" },
 ]
+
+[vars]
+# DotChip registry on X Layer. Empty = Phase 0 hardcoded map (src/names.js). Fill in after mainnet deploy.
+DOTCHIP_ADDRESS = ""

@@ -19,3 +19,7 @@ contracts/broadcast/*/31337/
 .DS_Store
 .vscode/
 .idea/
+
+# forge script runs (fork rehearsals use chain id 196 too)
+contracts/broadcast/
+__pycache__/

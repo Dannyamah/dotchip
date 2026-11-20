@@ -77,11 +77,13 @@ ENS names point at Ethereum addresses and IPFS. DotChip names point at **TapeOut
 | D8 | Subname policies | Parent-name owners attach a policy circuit: `eval(policyId, encode(callerFlags, labelLength, …))` returns allow or deny. The registry obeys it safely. Two example policies ship. | The one circuit use that passes the delete test |
 | D9 | Subname URLs | `child-parent.dotchip.xyz` (one level) | Cloudflare's free certificate covers one level only |
 | D10 | Expiry | 1–10 years, 90-day grace period; anyone can renew | Standard model |
-| D11 | Upgradeability | Registry and resolver are not upgradeable. The registrar is replaceable behind a 48-hour timelock. | Trust |
+| D11 | Upgradeability | **One** non-upgradeable `DotChip` contract holds names, records, subnames and reverse names. The `Registrar` is replaceable only behind a 48-hour timelock. | Trust; less code to audit; one call for the gateway |
 | D12 | Gateway: TapeKit sites | **Reverse-proxy.** Read files from SiteRegistry, check each file's SHA-256 against the chain in the Worker, serve under the name. | The headline demo must keep the name in the address bar |
 | D13 | Gateway: FabX sites | **302 redirect** to `r1-{container}-deweb.fabx.tech`, explained on screen | FabX counts traffic rewards only through its own gateway |
 | D14 | Publishing | Direct calls to TapeKit `SiteRegistry.putFile` / `appendChunk` / `setFallback` from the user's wallet | Doesn't depend on any pipeline we don't control |
 | D15 | Gas and OKB for newcomers | A sponsored first registration: a small relayer, or a top-up of about 0.001 OKB from a faucet wallet with per-user limits. Show "how to get OKB" (OKX app or wallet) in EN/中文. | Non-crypto users can't start without gas |
+| D17 | Web-address namespace | Top-level names and `child-parent` subnames share one flat namespace of web addresses. Uniqueness is enforced on-chain, so `my.site` and `my-site` can't both exist. `--` is banned. | Without this, one name could hijack another's address |
+| D18 | Processor for DotChip's circuits | **#344** (TapeKit's own). The factory is frozen, so DotChip can't create its own processor. Total cost 0.067 OKB. | Ties DotChip to TapeKit, not to a competitor |
 | D16 | Brand reservation and abuse | Reserve TapeOut, FabX, OKX and X Layer brands plus system labels (`app`, `api`, `docs`, `status`, `www`). Gateway blocklist, a report link on every page, and a takedown process. | A readable-name layer invites impersonation and phishing; protects the domain |
 
 ## 3. Architecture
@@ -116,6 +118,14 @@ Folders:
 ## 4. Phases
 
 ### Phase 0: The 48-hour test (Nov 18–20). This decides the pitch.
+
+**Status (20 Nov):**
+- Spike A passed read-only, then fully on a fork.
+- Spike C passed live at `*.dotchip.xyz`.
+- Spike B (publishing) moves into Phase 4.
+- Demand messages and TapeOut questions: **with the user**.
+- Finding: `1858.2.323` and FabX's 12 listed sites are **FabX sites**, which are redirected. Only sites published through DotChip keep the name in the address bar, which strengthens the publish-and-name headline.
+
 1. **Demand test** (start today):
    - List every live DeWEB site on X Layer: the 12 in FabX's directory config, plus FabX `SitePublished` and TapeKit `FileSet` events (the scan is running).
    - Message each owner: "Want a free name for your site, yes or no?"
@@ -140,6 +150,13 @@ Folders:
 **Exit criteria:** demand verdict recorded; spikes A–C pass.
 
 ### Phase 1: Contracts (Nov 20–25)
+
+**Status (20 Nov): built and tested; mainnet deployment waits on a funded deployer wallet.**
+- 49 unit tests and 3 invariants pass.
+- A fork test on live X Layer passes.
+- Slither is clean at high and medium severity.
+- Deployment is rehearsed on a fork; see `docs/DEPLOYMENTS.md`.
+
 1. NameRegistry (ERC-721, normalisation, expiry and grace).
 2. Resolver: `setTarget` (effective-holder check against `ownerOf`, `opener.isOpened` and market listing), `setAddr`, `setText`, `targetStatus` (ok / stale / not-opened / no-site).
 3. Registrar:
@@ -153,6 +170,14 @@ Folders:
 8. Deploy to mainnet. Verify on OKLink. Record addresses in `docs/DEPLOYMENTS.md`.
 
 ### Phase 2: Circuits (Nov 21–25, in parallel)
+
+**Status (20 Nov): built.**
+- Pricing has 27 gates, policy-holders 19, policy-allowlist 2.
+- Each circuit passes an exhaustive truth-table check.
+- On a fork, the real processor's `eval` matches the simulator.
+- The policy input layout is documented in `contracts/README.md`.
+- Still to do: the mainnet tape-out (0.067 OKB).
+
 1. **Pricing circuit:** 6-bit length plus 4-bit years in, 2-bit tier out. Exhaustive truth-table test. Tape out with the fewest gates possible.
 2. **Policy circuits** (two examples):
    - "Length of 5 or more and caller holds the parent's NFT collection flag": the registry supplies precomputed flag bits.
@@ -161,6 +186,14 @@ Folders:
 3. Record the processor address and every circuit ID for the submission form.
 
 ### Phase 3: Gateway (Nov 24–28)
+
+**Status (20 Nov): registry mode is built and tested against a fork deployment.**
+- TapeKit sites are proxied.
+- FabX sites redirect to FabX's own container address (derived through FabX's opener `0x660b…`).
+- Profile, expired and stale pages work.
+- Cache: stale-while-revalidate, 48 s → 7 ms in workerd.
+- Open: first-visit latency. If it's too slow in production, add a KV-backed page store.
+
 1. Worker: parse the label, read the resolver, then decide:
    - TapeKit site: proxy files from SiteRegistry `read` / `readRange`, verify SHA-256 against `fileInfo`, apply `fallbackPath`.
    - FabX site: 302.

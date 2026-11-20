@@ -56,3 +56,15 @@ The TapeOut team has confirmed that native human-readable names are not on their
 - `1858.2.323` is **not** a TapeKit site: its TapeKit container (`0x9f8d…158e`) isn't opened. FabX's directory lists token #1858 with a different container (`0x5284…996E`) that has a FabX IPFS site. The FabX "legacy cohort" are FabX sites, not TapeKit sites.
 - Live TapeKit site on X Layer for tests: `1.2.344` (processor #344 "testtheWho", container `0xc173…940e`, 15 files).
 - FabX sites with a CID (checked via `site(container)`): `0x5284…996E` (#1858), `0x017e…3259` (#2180, the game 像素小跳跳), `0xdB80…a561` (#2197).
+
+## Contract and circuit findings (20 Nov 2026)
+
+- **The TapeOut factory is frozen.** `createCPU` no longer exists in the current implementation (the call reverts after 179 gas), so new processors can't be created. DotChip tapes out on an existing processor.
+- **Processor #323 (FAB-Genisis) NAND is sold out:** 1,000,000 of 1,000,000 minted. 380 of the 430 processors still sell NAND. **#344** (`0x5FE2…d279`, TapeKit's own) sells it at 0.00132 OKB per gate.
+- **Tape-out** burns `gateCount` NAND (ERC-1155 ID 0 on the processor's transistor contract) and costs `TAPEOUT_FEE` (0.0013 OKB). Wallets with contract code fail the ERC-1155 receiver check; this happened in rehearsal with a delegated address.
+- **Netlist encoding:** 7 bytes per gate, `00 | a (3 bytes) | b (3 bytes)`. Inputs are least significant bit first. Outputs are the last `nOut` signals. Confirmed by reading `netlist(1)` on #323 and by evaluating DotChip's circuits on a fork.
+- **`eval` gas:** about 32k for 3 gates and 192k for 72 gates (about 2.2k per gate). A call with more input bytes than `nIn` needs is accepted.
+- **FabX's own container opener** is `0x660bC10AD3383D8B1dcec33Ed7A345EB5F68Bf18`. `accountOf(processor, id)` returns the container FabX uses for DeWEB, e.g. #1858 → `0x5284…996E` and #2180 → `0x017e…3259`. TapeKit's opener (`0x536a…`) gives different containers.
+- **X Layer supports Cancun opcodes** (`PUSH0`, `MCOPY`, `TSTORE`/`TLOAD`); probed with `eth_call` contract creation.
+- **The official market** has `listingFor(circuits, id).valid`. Listed circuits stay with the seller. The market isn't sealed (it's upgradeable), so DotChip wraps the call in try/catch.
+- **OKB price:** $77.46 (CoinGecko, 20 Nov 2026).

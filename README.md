@@ -6,17 +6,16 @@ Built for the X Layer TapeOut Accelerate hackathon (deadline 7 Dec 2026).
 
 - Build plan: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md)
 - Research and verified addresses: [docs/RESEARCH.md](docs/RESEARCH.md)
+- Deployments and runbook: [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md)
 
 ## Layout
 
 | Folder | Contents |
 |---|---|
-| `contracts/` | Registry, resolver, registrar and reverse registrar (Foundry) |
-| `circuits/` | Pricing circuit netlist, truth-table tests, tape-out script |
-| `gateway/` | Cloudflare Worker and Service Worker gateway (forked from TapeKit, MIT) |
+| `contracts/` | `DotChip` registry and `Registrar` (Foundry): see `contracts/README.md` |
+| `circuits/` | Netlist builder and simulator; pricing and policy circuits with exhaustive checks |
+| `gateway/` | Cloudflare Worker for `*.dotchip.xyz` (uses TapeKit's MIT kernel) |
 | `app/` | Registration dApp, published to DeWEB |
-| `sdk/` | TypeScript library for resolving names and reverse lookups |
-| `extension/` | Optional browser extension (TapeKit fork) |
 
 ## License
 
