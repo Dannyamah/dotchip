@@ -108,16 +108,18 @@ const resolveHost = (label) => cast('call', fork.dotchip, 'resolveHost(string)((
 
 await step('home loads and connects the wallet', async () => {
   await page.goto(BASE);
-  await page.getByRole('heading', { name: 'Your website, on-chain, with a name.' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: /Your website on the blockchain/ }).waitFor();
   await page.getByRole('button', { name: 'Connect wallet' }).click();
-  await page.getByText(alice.slice(0, 6)).waitFor();
+  await page.getByRole('dialog').getByRole('button', { name: /Test Wallet/ }).click(); // picker: fork wallet + test wallet
+  await page.locator('#who', { hasText: alice.slice(0, 6) }).waitFor();
 });
 
 await step('search shows availability and circuit pricing', async () => {
   await page.locator('#q').fill('zeta');
-  await page.getByText('zeta.chip is available').waitFor();
-  await page.getByText('0.26 OKB / year').waitFor(); // 4 letters → tier 2
-  await page.getByText('tier 2').waitFor();
+  await page.locator('.result.good', { hasText: 'zeta.chip' }).waitFor();
+  assert.match(await page.locator('.price-tag').innerText(), /0\.26 OKB/); // 4 letters → tier 2
+  await page.getByText('How was this price decided?').click();
+  assert.equal(await page.locator('.why .cm-io b').last().innerText(), '2');
   await shot('1-search');
   await page.locator('#q').fill('okx');
   await page.getByText('okx.chip is reserved').waitFor();
@@ -132,15 +134,13 @@ await step('publish wizard: template → name → new circuit → live', async (
   await page.getByPlaceholder('Label').first().fill('Notes');
   await page.getByPlaceholder('https://…').first().fill('example.com/notes');
   await page.frameLocator('iframe.preview').getByRole('heading', { name: 'Ada Lovelace' }).waitFor();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByPlaceholder('yourname').fill(SITE);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByPlaceholder('Find your name').fill(SITE);
   await page.getByText(`${SITE}.chip is available`).waitFor();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByText('Create a site circuit for me').waitFor();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByText('Open container (TapeKit)').waitFor();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByText('Site storage setup').waitFor();
   await shot('2-review');
-  await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('button', { name: 'Publish my site' }).click();
   await page.getByText('Your site is live at').waitFor({ timeout: 120_000 });
   await shot('3-live');
   const calls = await page.evaluate(() => window.__walletCalls);
@@ -171,39 +171,42 @@ await step('re-publishing the same name resumes: no new circuit, unchanged file 
   await page.getByLabel('About').fill('First programmer.\n\nOn-chain since 2026.');
   await page.getByPlaceholder('Label').first().fill('Notes');
   await page.getByPlaceholder('https://…').first().fill('example.com/notes');
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByText('You own this name').waitFor();
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByText('Advanced: site circuit').click();
   await page.getByText('Use a circuit I hold').click();
   await page.getByPlaceholder('1.2.344').fill(`${cfg.processor}#${target}`);
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.locator('table.costs').waitFor();
-  assert.equal(await page.getByText('Open container (TapeKit)').count(), 0, 'no open fee for an opened container');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await page.locator('.costs').waitFor();
+  assert.equal(await page.getByText('Site storage setup').count(), 0, 'no setup fee for an opened container');
   const before = await page.evaluate(() => window.__walletCalls);
-  await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('button', { name: 'Publish my site' }).click();
   await page.getByText('Your site is live at').waitFor({ timeout: 60_000 });
   assert.equal(await page.evaluate(() => window.__walletCalls) - before, 0, 'nothing to send');
 });
 
 await step('manage: profile text, primary name in the header', async () => {
   await page.goto(BASE + `#/name/${SITE}`);
-  await page.getByRole('heading', { name: 'Manage' }).waitFor();
-  await page.getByPlaceholder('description').fill('Hello from e2e');
-  await page.locator('.card', { hasText: 'Profile' }).getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('tab', { name: 'Profile' }).click();
+  await page.getByLabel('About').fill('Hello from e2e');
+  await page.locator('.panel', { hasText: 'Public profile' }).getByRole('button', { name: 'Save' }).click();
   await page.locator('.toast').first().waitFor();
   await until(() => cast('call', fork.dotchip, 'text(bytes32,string)(string)', nodeOf(SITE), 'description'), '"Hello from e2e"');
   await shot('5-manage');
-  await page.getByRole('button', { name: 'Make primary' }).click();
-  await page.getByText('This is your primary name.').waitFor();
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Use as my name' }).click();
+  await page.getByText('This is your name.').waitFor();
   await page.locator('#who', { hasText: `${SITE}.chip` }).waitFor();
 });
 
 await step('subnames: allowlist policy with a price, then bob claims through the circuit', async () => {
-  const sub = page.locator('.card', { hasText: 'Subnames' });
-  await sub.getByText('Allowlist', { exact: true }).click();
-  await sub.getByPlaceholder('0', { exact: true }).fill('0.01');
+  await page.getByRole('tab', { name: 'Subnames' }).click();
+  const sub = page.locator('.panel').first();
+  await sub.getByText('People on my list').click();
+  await sub.getByLabel('Price per subname (OKB)').fill('0.01');
   await sub.locator('textarea').fill(bob);
-  await sub.getByRole('button', { name: 'Save policy' }).click();
+  await sub.getByRole('button', { name: 'Save rules' }).click();
   await until(() => cast('call', fork.dotchip, 'isAllowlisted(bytes32,address)(bool)', nodeOf(SITE), bob), 'true');
   const pol = cast('call', fork.dotchip, 'policyOf(bytes32)((address,uint256,uint96,address))', nodeOf(SITE));
   assert.match(pol, new RegExp(`, ${fork.circuits.allowlist}, 10000000000000000 `));
@@ -219,7 +222,7 @@ await step('subname claim: circuit denies a stranger, allows bob, bob pays and o
   await page.goto(BASE + `#/claim/${SITE}`);
   await page.getByPlaceholder('you').fill('fan');
   await page.locator('.verdict', { hasText: 'Allowed' }).waitFor();
-  assert.equal(await page.locator('.pin.on', { hasText: 'on allowlist' }).count(), 1);
+  assert.equal(await page.locator('.pin.on', { hasText: 'On the list' }).count(), 1);
   await shot('4-claim');
   await page.getByRole('button', { name: /Claim fan\./ }).click();
   await page.getByText(`fan.${SITE}.chip is yours.`).waitFor({ timeout: 30_000 });
@@ -232,10 +235,10 @@ await step('my names: bob sees the subname, alice sees earnings and withdraws', 
   await page.getByText(`fan.${SITE}.chip`).waitFor();
   await page.evaluate((a) => window.__setAccount(a), alice);
   await page.goto(BASE + '#/me');
-  await page.locator('.list-item strong', { hasText: new RegExp(`^${SITE}\\.chip$`) }).waitFor();
-  await page.getByText('Subname earnings: 0.0095 OKB').waitFor();
+  await page.locator('.nc-name', { hasText: new RegExp(`^${SITE}\\.chip$`) }).waitFor();
+  await page.getByText('You earned 0.0095 OKB from subnames').waitFor();
   await page.getByRole('button', { name: 'Withdraw' }).click();
-  await page.waitForFunction(() => !document.body.textContent.includes('Subname earnings'), null, { timeout: 30_000 });
+  await page.waitForFunction(() => !document.body.textContent.includes('You earned'), null, { timeout: 30_000 });
   assert.equal(cast('call', fork.dotchip, 'owed(address)(uint256)', alice).split(' ')[0], '0');
 });
 
@@ -249,10 +252,10 @@ await step('existing site: the holder of 1.2.344 names it in one flow', async ()
   await page.getByRole('button', { name: 'Check' }).click();
   await page.getByText(/TapeKit site with 15 files/).waitFor();
   const label = 'who-' + Math.random().toString(36).slice(2, 6);
-  await page.getByPlaceholder('yourname').fill(label);
+  await page.getByPlaceholder('Find your name').fill(label);
   await page.getByText(`${label}.chip is available`).waitFor();
-  await page.getByRole('button', { name: 'Point name' }).click();
-  await page.getByRole('heading', { name: `${label}.chip` }).waitFor({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
+  await page.getByRole('heading', { level: 1, name: `${label}.chip` }).waitFor({ timeout: 30_000 });
   assert.match(resolveHost(label), /0x5FE2caeccED2f8c31Ef73BbB0f0cee03F9bEd279, 1, 1, /i);
 });
 
@@ -261,7 +264,7 @@ await step('a stranger cannot point a name at a circuit they do not hold', async
   await page.goto(BASE + '#/existing');
   await page.getByPlaceholder('1.2.344').fill('1.2.344');
   await page.getByRole('button', { name: 'Check' }).click();
-  await page.getByText(/Only its holder can point a name at it/).waitFor();
+  await page.getByText(/Only its holder can name it/).waitFor();
 });
 
 await step('wallet rejection and contract errors show readable messages', async () => {
@@ -270,18 +273,19 @@ await step('wallet rejection and contract errors show readable messages', async 
   await page.getByRole('button', { name: 'Register rejected-name.chip' }).waitFor();
   await page.evaluate(() => { window.__rejectNext = true; });
   await page.getByRole('button', { name: 'Register rejected-name.chip' }).click();
-  await page.getByText('You rejected the request in your wallet.').waitFor();
+  await page.getByText('You cancelled the request in your wallet.').waitFor();
   await page.goto(BASE + `#/name/${SITE}`);
-  const siteCard = page.locator('.card', { has: page.getByPlaceholder('1.2.344 or 0xProcessor#id') });
-  await siteCard.getByPlaceholder('1.2.344 or 0xProcessor#id').fill('1.2.344');
-  await siteCard.getByRole('button', { name: 'Point name' }).click();
+  await page.getByRole('tab', { name: 'Website' }).click();
+  const siteCard = page.locator('.choice', { has: page.getByPlaceholder('1.2.344') });
+  await siteCard.getByPlaceholder('1.2.344').fill('1.2.344');
+  await siteCard.getByRole('button', { name: 'Connect', exact: true }).click();
   await page.getByText("The name's owner must hold the circuit.").waitFor();
 });
 
 await step('中文 toggle', async () => {
   await page.goto(BASE);
   await page.getByRole('button', { name: '中文' }).click();
-  await page.getByRole('heading', { name: '你的网站，上链，还有一个名字。' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: /你的网站上链/ }).waitFor();
   await page.getByRole('button', { name: 'EN' }).click();
 });
 
