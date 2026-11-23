@@ -21,4 +21,4 @@ run_worker_first = true
 
 [vars]
 # DotChip registry on X Layer. Empty = Phase 0 hardcoded map (src/names.js). Fill in after mainnet deploy.
-DOTCHIP_ADDRESS = ""
+DOTCHIP_ADDRESS = "0xEb3736825608665376A5824b180B9028F57D82Dc"

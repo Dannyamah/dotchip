@@ -13,7 +13,7 @@ interface ITransistorsMint {
 }
 
 /// Step 1: mint NAND and tape out DotChip's three circuits on an existing processor (the factory is frozen).
-///   forge script script/TapeOut.s.sol --rpc-url xlayer --account dotchip-deployer --broadcast
+///   forge script script/TapeOut.s.sol --rpc-url xlayer --account dotchip-deployer --sender <deployer> --broadcast
 /// Then read the circuit ids from the TapedOut events / console output and pass them to Deploy.s.sol.
 /// Cost on processor #344 (20 Nov 2026): 48 NAND × 0.00132 + 3 × 0.0013 = 0.067 OKB.
 contract TapeOut is Script {

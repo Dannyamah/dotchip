@@ -59,6 +59,7 @@ const EN = {
   'err.ERC721InvalidReceiver': 'This address can\'t receive NFTs.', 'err.ERC1155InvalidReceiver': 'This address can\'t receive gates (ERC-1155). Use a plain wallet.',
   'warn.bad-path': 'Skipped {path}: bad file name.', 'warn.too-big': 'Skipped {path}: over 8.4 MB.', 'warn.offchain-script': '{path} loads a script from another site: DeWEB sites only run on-chain code, so it will be blocked.',
   'warn.absolute-path': '{path} uses absolute paths (/…). They work under dotchip.xyz but not on every DeWEB gateway: prefer relative paths.', 'warn.no-index': 'There\'s no index.html: the site has no home page.',
+  'admin.title': 'Contract ownership', 'admin.d': 'The owner can manage reserved names, the fee recipient and Registrar upgrades (48-hour timelock). Ownership moves in two steps: the new owner accepts here.', 'admin.owner': 'Owner', 'admin.pending': 'Pending owner', 'admin.accept': 'Accept ownership of {name}',
   'common.loading': 'Loading…', 'common.working': 'Waiting for your wallet…', 'common.confirming': 'Confirming…', 'common.tx': 'transaction', 'common.confirmed': 'Confirmed on X Layer', 'common.local': 'Local fork',
   'foot.text': 'Names for on-chain websites on X Layer. Open source.', 'foot.contract': 'Registry contract',
 };
@@ -122,6 +123,7 @@ const ZH = {
   'err.ERC721InvalidReceiver': '这个地址收不了 NFT。', 'err.ERC1155InvalidReceiver': '这个地址收不了门（ERC-1155）。请用普通钱包。',
   'warn.bad-path': '已跳过 {path}：文件名不合规。', 'warn.too-big': '已跳过 {path}：超过 8.4 MB。', 'warn.offchain-script': '{path} 从别的网站加载脚本：DeWEB 网站只运行链上代码，它会被拦截。',
   'warn.absolute-path': '{path} 用了绝对路径（/…）。在 dotchip.xyz 下能用，但不是每个 DeWEB 网关都支持：建议用相对路径。', 'warn.no-index': '没有 index.html：网站没有首页。',
+  'admin.title': '合约所有权', 'admin.d': '所有者可以管理保留名、收费地址和注册合约升级（48 小时延时）。所有权分两步转移：新所有者在这里接受。', 'admin.owner': '所有者', 'admin.pending': '待接受的所有者', 'admin.accept': '接受 {name} 的所有权',
   'common.loading': '加载中…', 'common.working': '等待钱包确认…', 'common.confirming': '确认中…', 'common.tx': '交易', 'common.confirmed': '已在 X Layer 上确认', 'common.local': '本地分叉',
   'foot.text': 'X Layer 上链上网站的名字。开源。', 'foot.contract': '注册合约',
 };

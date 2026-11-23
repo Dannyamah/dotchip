@@ -9,7 +9,7 @@ import {Netlists} from "../test/fixtures/Netlists.sol";
 
 /// Step 2: deploy DotChip + Registrar on X Layer.
 ///   PRICING_ID=… HOLDERS_ID=… ALLOWLIST_ID=… OWNER=0x… TREASURY=0x… \
-///   forge script script/Deploy.s.sol --rpc-url xlayer --account dotchip-deployer --broadcast
+///   forge script script/Deploy.s.sol --rpc-url xlayer --account dotchip-deployer --sender <deployer> --broadcast
 /// Refuses to run unless every circuit id holds exactly the netlist this repo built.
 contract Deploy is Script {
     address constant FACTORY = 0x1f09DAeFA827f02CBb40967cc91b259763760761;

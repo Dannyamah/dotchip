@@ -7,6 +7,7 @@ import { createChain, nodeOf, subnodeOf, labelError, cleanLabel, fmtOKB, short, 
 import { createPublisher, planSite, parseSiteRef } from './publish.js';
 import { renderTemplate, ACCENTS } from './template.js';
 import { utf8 } from './abi.js';
+import { installForkWallet } from './forkwallet.js';
 
 let cfg, rpc, chain, pub, wallet;
 const app = () => document.getElementById('app');
@@ -86,6 +87,7 @@ async function renderHeader() {
   mount(el,
     h('a', { class: 'logo', href: '#/' }, h('span', { class: 'dot' }), 'DotChip'),
     cfg.local ? h('span', { class: 'chip warn' }, t('common.local')) : null,
+    cfg.local && acct && window.forkWallet ? h('button', { class: 'link-btn small', title: 'Fork test wallet: switch to a fresh funded account', onclick: () => window.forkWallet.newAccount() }, 'New test account') : null,
     h('nav', {},
       h('a', { href: '#/publish' }, t('nav.publish')),
       h('a', { href: '#/existing' }, t('nav.existing')),
@@ -686,6 +688,24 @@ async function runPublish(root, { plan, circuit, label, years, look, spa }) {
   }
 }
 
+// ---------------------------------------------------------------- admin (owner handover)
+
+async function viewAdmin() {
+  if (!chain.deployed) return h('section', {}, notDeployedBanner());
+  const rows = [];
+  for (const [name, addr] of [['DotChip', cfg.dotchip], ['Registrar', cfg.registrar]]) {
+    const [owner, pending] = await Promise.all([rpc.call(addr, 'owner()', [], ['address']), rpc.call(addr, 'pendingOwner()', [], ['address'])]);
+    const canAccept = pending !== ZERO && sameAddr(pending, wallet.account);
+    rows.push(h('div', { class: 'card' },
+      h('h3', {}, name), h('dl', {},
+        h('dt', {}, t('admin.owner')), h('dd', {}, h('code', {}, owner)),
+        h('dt', {}, t('admin.pending')), h('dd', {}, h('code', {}, pending === ZERO ? '—' : pending))),
+      canAccept ? txButton(t('admin.accept', { name }), () => ({ to: addr, data: '0x79ba5097', value: 0n }), { onDone: route }) : null));
+  }
+  return h('section', {}, h('h1', {}, t('admin.title')), h('p', { class: 'muted' }, t('admin.d')),
+    !wallet.connected ? h('button', { class: 'btn primary', onclick: async () => { await connectFlow(); route(); } }, t('nav.connect')) : null, rows);
+}
+
 // ---------------------------------------------------------------- router
 
 let routeSeq = 0;
@@ -699,6 +719,7 @@ async function route() {
     if (view === 'name' && param) el = await viewName(decodeURIComponent(param));
     else if (view === 'claim' && param) el = await viewClaim(decodeURIComponent(param));
     else if (view === 'me') el = await viewMe();
+    else if (view === 'admin') el = await viewAdmin();
     else if (view === 'publish') el = viewPublish(query);
     else if (view === 'existing') el = viewExisting();
     else el = viewHome();
@@ -711,6 +732,7 @@ async function route() {
 async function boot() {
   setLang(getLang());
   cfg = await (await fetch('./config.json', { cache: 'no-store' })).json();
+  installForkWallet(cfg);
   rpc = createRpc(cfg.rpcs);
   chain = createChain(cfg, rpc);
   pub = createPublisher(cfg, rpc);

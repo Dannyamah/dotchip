@@ -37,7 +37,7 @@ Each transaction is also simulated against a public node before the wallet opens
 ```bash
 npm install
 ../dev/fork.sh          # anvil fork of X Layer with DotChip deployed → ../dev/fork.json
-npm run dev             # fork build, watch, http://127.0.0.1:5173
+npm run dev             # fork build, watch, http://127.0.0.1:5173 (built-in "Fork test wallet" with 10 fake OKB)
 npm test                # unit tests (ABI against `cast`, namehash, labels, site planning, template escaping, i18n)
 npm run build:fork && npm run e2e    # browser end-to-end on the fork
 ```
