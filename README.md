@@ -14,8 +14,9 @@ Built for the X Layer TapeOut Accelerate hackathon (deadline 7 Dec 2026).
 |---|---|
 | `contracts/` | `DotChip` registry and `Registrar` (Foundry): see `contracts/README.md` |
 | `circuits/` | Netlist builder and simulator; pricing and policy circuits with exhaustive checks |
-| `gateway/` | Cloudflare Worker for `*.dotchip.xyz` (uses TapeKit's MIT kernel) |
-| `app/` | Registration dApp, published to DeWEB |
+| `gateway/` | Cloudflare Worker for `*.dotchip.xyz` (uses TapeKit's MIT kernel); also serves the app on `dotchip.xyz` |
+| `app/` | Search, register, publish, manage and claim: see `app/README.md` |
+| `dev/` | `fork.sh`: a local X Layer fork with DotChip deployed, used by the app and gateway tests |
 
 ## License
 

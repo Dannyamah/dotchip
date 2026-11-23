@@ -204,6 +204,19 @@ Folders:
 4. Mirror the setup on the fallback domain. Add uptime monitoring and alerts.
 
 ### Phase 4: The publish-and-name app (Nov 26–Dec 2)
+
+**Status (23 Nov): built and tested end to end on a fork. Not yet live on mainnet.**
+- **Built:** search, register, the publish wizard (template or folder), naming an existing site, manage, the subname claim page, my names, EN/中文.
+- **Tests:** 11 unit tests, plus 15 browser tests that check the end state on-chain. The gateway renders a site published through the app.
+- **Contract change:** DotChip is now ERC721Enumerable, so the app can list names without an indexer.
+- **Gateway:**
+  - serves the app on `dotchip.xyz` with a strict CSP;
+  - its TapeKit reader now uses `XLAYER_RPCS` when it's set.
+- **Not done yet:**
+  - publishing the app itself to DeWEB (item 6), which needs mainnet;
+  - the sponsored first transaction (D15);
+  - testing with 5 people outside crypto.
+- **Cost found:** the TapeKit container fee is 0.08 OKB, which dominates the cost of a new site (about 0.09 OKB in total).
 1. **New site flow (headline):**
    - Choose the template (edit title, text, links, image) or upload a folder.
    - Use a circuit you hold, or tape out a minimal one.

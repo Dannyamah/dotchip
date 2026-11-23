@@ -285,6 +285,34 @@ contract DotChipTest is Test {
         assertEq(chip.ownerOf(uint256(node)), bob);
     }
 
+    function test_EnumerateOwnersNames() public {
+        bytes32 ada = _register(alice, "ada", 1);
+        bytes32 zed = _register(alice, "zed", 1);
+        vm.prank(alice);
+        bytes32 blog = chip.registerSub(ada, "blog", alice);
+        assertEq(chip.balanceOf(alice), 3);
+        assertEq(chip.totalSupply(), 3);
+        assertEq(chip.tokenOfOwnerByIndex(alice, 0), uint256(ada));
+        assertEq(chip.tokenOfOwnerByIndex(alice, 1), uint256(zed));
+        assertEq(chip.tokenOfOwnerByIndex(alice, 2), uint256(blog));
+
+        vm.prank(alice);
+        chip.transferFrom(alice, bob, uint256(zed));
+        assertEq(chip.balanceOf(alice), 2);
+        assertEq(chip.tokenOfOwnerByIndex(bob, 0), uint256(zed));
+
+        // after release, re-registration burns the stale token from alice's list and mints to carol
+        vm.warp(block.timestamp + 365 days + 90 days);
+        _register(carol, "ada", 1);
+        assertEq(chip.ownerOf(uint256(ada)), carol);
+        assertEq(chip.tokenOfOwnerByIndex(carol, 0), uint256(ada));
+        assertEq(chip.balanceOf(alice), 1); // only the orphaned subname token is left
+        assertEq(chip.tokenOfOwnerByIndex(alice, 0), uint256(blog));
+        assertFalse(chip.isLive(blog));
+        assertEq(chip.totalSupply(), 3);
+        assertTrue(chip.supportsInterface(0x780e9d63)); // IERC721Enumerable
+    }
+
     // ================================================================ web-address namespace
 
     function test_HostCollisionTopThenSub() public {

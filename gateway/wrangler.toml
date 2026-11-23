@@ -12,6 +12,13 @@ routes = [
   { pattern = "*.dotchip.xyz/*", zone_name = "dotchip.xyz" },
 ]
 
+# The DotChip app (../app, built for mainnet by `npm run deploy`) is served on dotchip.xyz and www only.
+# run_worker_first: user sites live on *.dotchip.xyz, so asset paths must never shadow their files.
+[assets]
+directory = "../app/dist"
+binding = "ASSETS"
+run_worker_first = true
+
 [vars]
 # DotChip registry on X Layer. Empty = Phase 0 hardcoded map (src/names.js). Fill in after mainnet deploy.
 DOTCHIP_ADDRESS = ""

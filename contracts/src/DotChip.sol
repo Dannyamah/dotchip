@@ -2,6 +2,7 @@
 pragma solidity ^0.8.28;
 
 import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import {ERC721Enumerable} from "@openzeppelin/contracts/token/ERC721/extensions/ERC721Enumerable.sol";
 import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {ReentrancyGuardTransient} from "@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol";
 import {ICircuits, ICPUFactory, ICircuitMarket} from "./interfaces/ITapeOut.sol";
@@ -17,7 +18,7 @@ import {Labels} from "./lib/Labels.sol";
 ///             `blog.ada.chip` (subname, 1–32 chars, lives and dies with its parent registration)
 /// Web address: `ada.dotchip.xyz`, `blog-ada.dotchip.xyz` — one flat namespace, unique on-chain.
 /// Node ids follow ENS namehash, so `node("ada.chip") = keccak256(namehash("chip"), keccak256("ada"))`.
-contract DotChip is ERC721, Ownable2Step, ReentrancyGuardTransient {
+contract DotChip is ERC721Enumerable, Ownable2Step, ReentrancyGuardTransient {
     // ------------------------------------------------------------------ constants
 
     bytes32 public constant ROOT_NODE = keccak256(abi.encodePacked(bytes32(0), keccak256("chip")));
@@ -512,8 +513,9 @@ contract DotChip is ERC721, Ownable2Step, ReentrancyGuardTransient {
 
     // ------------------------------------------------------------------ transfers
 
-    /// @dev Names that don't resolve can't be transferred (no selling dead names). Mint and burn pass.
-    function _update(address to, uint256 tokenId, address auth) internal override returns (address from) {
+    /// @dev Enumerable so wallets and the app can list an owner's names on-chain (no indexer; public RPCs cap log queries).
+    /// Names that don't resolve can't be transferred (no selling dead names). Mint and burn pass.
+    function _update(address to, uint256 tokenId, address auth) internal override(ERC721Enumerable) returns (address from) {
         from = super._update(to, tokenId, auth);
         if (from != address(0) && to != address(0) && !isLive(bytes32(tokenId))) revert NotLive();
     }

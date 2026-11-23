@@ -1,0 +1,23 @@
+{
+  "chainId": 196,
+  "rpcs": ["https://rpc.xlayer.tech", "https://xlayerrpc.okx.com", "https://xlayer.drpc.org"],
+  "publicRpcs": ["https://rpc.xlayer.tech"],
+  "explorer": "https://www.oklink.com/xlayer",
+  "gatewayDomain": "dotchip.xyz",
+  "dotchip": "",
+  "registrar": "",
+  "processor": "0x5FE2caeccED2f8c31Ef73BbB0f0cee03F9bEd279",
+  "cpuNumber": 344,
+  "circuits": { "pricing": 0, "holders": 0, "allowlist": 0 },
+  "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+  "tapekit": {
+    "opener": "0x536adD8F30f03b69f6fbF29d425A816A0dC50106",
+    "registry": "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6",
+    "binding": "0x68809Fd2fb343aA57D0aeB7f33Defe477c9666f9"
+  },
+  "fabx": {
+    "opener": "0x660bC10AD3383D8B1dcec33Ed7A345EB5F68Bf18",
+    "sites": "0x687A4B7d5468b652D87E5A3Fc02da0d76EEDD04D"
+  },
+  "local": false
+}

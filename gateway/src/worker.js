@@ -19,13 +19,43 @@ const FRESH_MS = 60_000; // serve from cache without revalidating for this long
 const KEEP_S = 86_400; // keep cached pages (served stale while revalidating) for a day
 const EXPLORER = 'https://www.oklink.com/xlayer';
 
+const rpcsOf = (env) => (env?.XLAYER_RPCS ? String(env.XLAYER_RPCS).split(',').map((s) => s.trim()).filter(Boolean) : null);
+
+// One kernel per isolate. With XLAYER_RPCS set, the site reader uses the same nodes as the registry reads
+// (otherwise a fork or private node would resolve names on one chain and read sites from another).
 let kernel = null;
-const getKernel = () => (kernel ||= createKernel({ networks: [XLAYER_MAINNET], cache: createMemoryCache({ maxBytes: 32 * 1024 * 1024 }), locale: 'en' }));
+const getKernel = (env) => {
+  if (kernel) return kernel;
+  const rpcs = rpcsOf(env);
+  return (kernel = createKernel({
+    networks: [XLAYER_MAINNET], cache: createMemoryCache({ maxBytes: 32 * 1024 * 1024 }), locale: 'en',
+    ...(rpcs ? { rpcUrls: { 196: rpcs }, quorum: 1 } : {}),
+  }));
+};
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const shell = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <style>:root{color-scheme:light dark}body{margin:0;font:18px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:Canvas;color:CanvasText}main{max-width:640px;margin:0 auto;padding:72px 20px}h1{font-size:32px;line-height:1.2;margin:0 0 16px;overflow-wrap:anywhere}code{font-size:.9em;overflow-wrap:anywhere}.muted{opacity:.7}dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px}dt{opacity:.7}dd{margin:0;overflow-wrap:anywhere}footer{margin-top:48px;font-size:14px;opacity:.7}</style></head><body><main>${body}<footer>DotChip · names for on-chain sites on X Layer · <a href="https://${ROOT_DOMAIN}/">${ROOT_DOMAIN}</a> · <a href="mailto:abuse@${ROOT_DOMAIN}">Report abuse</a></footer></main></body></html>`;
 const page = (status, title, body, headers = {}) => docPage(shell(title, body), status, headers);
+
+// The app talks to public X Layer nodes from the browser; everything else is same-origin.
+const APP_CSP = [
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
+  "connect-src 'self' https://rpc.xlayer.tech https://xlayerrpc.okx.com https://xlayer.drpc.org", "frame-src 'self'",
+  "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
+].join('; ');
+
+async function serveApp(request, env) {
+  const url = new URL(request.url);
+  const res = await env.ASSETS.fetch(new Request(new URL(url.pathname, request.url), request));
+  const h = new Headers(res.headers);
+  h.set('content-security-policy', APP_CSP);
+  h.set('x-content-type-options', 'nosniff');
+  h.set('referrer-policy', 'strict-origin-when-cross-origin');
+  h.set('strict-transport-security', 'max-age=31536000');
+  if (/\.html$|\/$|config\.json$/.test(url.pathname)) h.set('cache-control', 'no-cache');
+  return new Response(res.body, { status: res.status, headers: h });
+}
 
 function landing(registryMode) {
   const demo = registryMode ? '' : `<p class="muted">Gateway preview. Try:</p><ul>${Object.keys(NAMES).map((n) => `<li><a href="https://${n}.${ROOT_DOMAIN}/">${n}.chip</a></li>`).join('')}</ul>`;
@@ -45,8 +75,8 @@ function profile(label, r, note) {
 
 // ---------------------------------------------------------------- TapeKit proxy
 
-async function serveTapekit(url, label, input) {
-  const k = getKernel();
+async function serveTapekit(url, label, input, env) {
+  const k = getKernel(env);
   const res = await k.resolve(input);
   if (res.status !== 'ok') return { res, response: null };
   const site = await k.openSite(res);
@@ -73,13 +103,13 @@ async function handleName(url, label, env) {
     const entry = NAMES[label];
     if (!entry) return page(404, 'Not registered', `<h1>${esc(label)}.chip isn't registered yet</h1>`);
     if (entry.kind === 'fabx') return redirect(fabxUrl(entry.container) + url.pathname + url.search, label);
-    const { response } = await serveTapekit(url, label, entry.tape);
+    const { response } = await serveTapekit(url, label, entry.tape, env);
     return response || page(404, 'No site', `<h1>${esc(label)}.chip has no site</h1>`);
   }
 
-  const rpcs = env.XLAYER_RPCS ? String(env.XLAYER_RPCS).split(',').map((s) => s.trim()).filter(Boolean) : DEFAULT_RPCS;
+  const rpcs = rpcsOf(env) || DEFAULT_RPCS;
   const r = await resolveHost({ rpcs, registry }, label);
-  if (!r) return page(404, 'Not registered', `<h1>${esc(label)}.chip isn't registered</h1><p>It may be available. <a href="https://${ROOT_DOMAIN}/">Get it on DotChip</a>.</p>`);
+  if (!r) return page(404, 'Not registered', `<h1>${esc(label)}.chip isn't registered</h1><p>It may be available. <a href="https://${ROOT_DOMAIN}/#/name/${esc(label)}">Get it on DotChip</a>.</p>`);
   if (!r.live) return page(410, 'Expired', `<h1>${esc(r.name)} has expired</h1><p>The owner can still renew it during the 90-day grace period.</p>`, { 'x-dotchip-name': r.name });
   if (r.status === 'none') return profile(label, r, 'This name doesn\'t point at a site yet.');
   if (r.status === 'stale') return profile(label, r, 'This name points at a circuit its owner no longer holds, so the site isn\'t shown.');
@@ -87,7 +117,7 @@ async function handleName(url, label, env) {
 
   // ok or listed: find the site. TapeKit first (served under the name), then FabX (redirect).
   const input = `${r.processor}#${r.tokenId}`;
-  const [tk, fx] = await Promise.allSettled([serveTapekit(url, label, input), fabxSite({ rpcs }, r.processor, r.tokenId)]);
+  const [tk, fx] = await Promise.allSettled([serveTapekit(url, label, input, env), fabxSite({ rpcs }, r.processor, r.tokenId)]);
   if (tk.status === 'fulfilled' && tk.value.response) return tk.value.response;
   if (fx.status === 'fulfilled' && fx.value) return redirect(fabxUrl(fx.value.container) + url.pathname + url.search, label);
   if (tk.status === 'rejected' && tk.reason instanceof KernelError) throw tk.reason; // chain trouble, not "no site"
@@ -133,7 +163,7 @@ export default {
     const label = labelOf(url.hostname);
     if (label === null) return new Response('Unknown host', { status: 404 });
     if (label === undefined) return page(400, 'Bad address', `<h1>That address isn't a DotChip name</h1>`);
-    if (label === '' || label === 'www') return landing(!!env?.DOTCHIP_ADDRESS);
+    if (label === '' || label === 'www') return env?.ASSETS ? serveApp(request, env) : landing(!!env?.DOTCHIP_ADDRESS);
     if (RESERVED.has(label)) return page(404, 'Reserved', `<h1>${esc(label)}.chip is reserved</h1>`);
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
 

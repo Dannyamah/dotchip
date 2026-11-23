@@ -17,7 +17,7 @@ Not deployed yet.
 
 ## Runbook
 
-Rehearsed in full on a local fork of X Layer on 20 Nov 2026.
+Rehearsed in full on a local fork of X Layer (20 Nov 2026). `dev/fork.sh` repeats steps 1–2 on a fresh fork in about a minute.
 
 **Before you start:**
 
@@ -49,12 +49,18 @@ Rehearsed in full on a local fork of X Layer on 20 Nov 2026.
 
 5. **Record the deployment:** fill in the table above.
 
-6. **Point the gateway at the registry:**
-   ```bash
-   cd gateway
-   npx wrangler secret put DOTCHIP_ADDRESS   # or [vars] in wrangler.toml
-   npm run deploy
-   ```
+6. **Point the app and the gateway at the registry.**
+   - In `app/config/mainnet.json`, set `dotchip`, `registrar` and `circuits` (pricing, holders, allowlist).
+   - In `gateway/wrangler.toml`, set `DOTCHIP_ADDRESS` under `[vars]`.
+   - Then deploy. This builds the app and deploys the Worker:
+     ```bash
+     cd gateway && npm run deploy
+     ```
+
+7. **Smoke-test on mainnet:**
+   - publish a template site through the app;
+   - open `<name>.dotchip.xyz`;
+   - claim a subname through the allowlist policy from a second wallet.
 
 ## Yearly prices (fixed in this Registrar)
 

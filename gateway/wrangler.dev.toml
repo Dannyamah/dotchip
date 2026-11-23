@@ -8,3 +8,10 @@ compatibility_flags = ["nodejs_compat"]  # the kernel has an unreached node:cryp
 
 # Live only once dotchip.xyz shows "Active" in Cloudflare. Both need the proxied (orange-cloud)
 # AAAA 100:: records for @ and * that are already in the zone.
+
+# The DotChip app (../app, built for mainnet by `npm run deploy`) is served on dotchip.xyz and www only.
+# run_worker_first: user sites live on *.dotchip.xyz, so asset paths must never shadow their files.
+[assets]
+directory = "../app/dist"
+binding = "ASSETS"
+run_worker_first = true

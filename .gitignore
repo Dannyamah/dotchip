@@ -23,3 +23,6 @@ contracts/broadcast/*/31337/
 # forge script runs (fork rehearsals use chain id 196 too)
 contracts/broadcast/
 __pycache__/
+dev/.fork/
+test/e2e-failure.png
+dev/fork.json

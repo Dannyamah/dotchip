@@ -4,7 +4,7 @@ Two contracts on X Layer (Solidity 0.8.28, Cancun, Foundry).
 
 | Contract | Upgradeable | Role |
 |---|---|---|
-| `DotChip` | No | `.chip` names (ERC-721), records, subnames with policy circuits, reverse names, and the unique web-address namespace. |
+| `DotChip` | No | `.chip` names (ERC-721, enumerable per owner so apps can list names without an indexer), records, subnames with policy circuits, reverse names, and the unique web-address namespace. |
 | `Registrar` | Replaceable, only after the registry's 48-hour timelock | Sells and renews top-level names. Price tier comes from an on-chain pricing circuit. |
 
 ## Names and web addresses
@@ -68,7 +68,7 @@ TapeOut's factory was frozen on 22 Oct 2026, so new processors can't be created.
 
 ```bash
 ./install-deps.sh
-forge test --no-match-path test/Fork.t.sol         # 49 unit tests, 3 invariants (8,192 random calls)
+forge test --no-match-path test/Fork.t.sol         # 50 unit tests, 3 invariants (8,192 random calls)
 forge test --match-path test/Fork.t.sol            # against live X Layer state
 ```
 
@@ -84,7 +84,7 @@ The fork test does the following against live X Layer state:
 
 | Action | Gas |
 |---|---|
-| Register | 280k |
+| Register | 320k |
 | `setTarget` | 105k |
 | `setPolicy` | 133k |
 | Subname through a policy | 287k |
