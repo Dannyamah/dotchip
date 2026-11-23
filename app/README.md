@@ -6,6 +6,8 @@ The app at `dotchip.xyz`. It does four things:
 - **Name an existing site**: TapeKit or FabX, by its TapeKit name (`1.2.344`) or `processor#id`.
 - **Manage a name**: what it points at, wallet address, profile text, primary name, renewal and subname policy. There's also a public claim page where visitors see what the policy circuit decides for their wallet.
 
+It also has built-in docs at `#/docs` (`src/docs-content.js`, English and 中文), whose prices, fees and addresses are read live from config and the chain.
+
 It has no runtime dependencies. The ABI codec, RPC client and wallet layer are in `src/`, and keccak comes from TapeKit's vendored kernel. The build is about 85 KB, written in English and 中文.
 
 ## Publish flow

@@ -10,6 +10,7 @@ import { nodeOf, subnodeOf, labelError, ROOT_NODE, cleanLabel } from '../src/cha
 import { planSite, parseSiteRef, cleanPath, CHUNK } from '../src/publish.js';
 import { renderTemplate } from '../src/template.js';
 import { KEYS } from '../src/i18n.js';
+import { DOCS } from '../src/docs-content.js';
 
 let n = 0, failed = 0;
 async function test(name, fn) {
@@ -124,6 +125,14 @@ await test('site references', () => {
 await test('every English string has a Chinese translation', () => {
   const missing = KEYS.en.filter((k) => !KEYS.zh.includes(k));
   assert.deepEqual(missing, []);
+});
+
+await test('docs: English and Chinese have the same sections, blocks and table shapes', () => {
+  const shape = (d) => d.map((s) => s.group ? 'g' : `${s.id}:` + s.blocks.map((b) => Object.keys(b)[0] + (b.table ? `${b.table.head.length}x${b.table.rows.length}` : b.ul ? b.ul.length : b.ol ? b.ol.length : '')).join(','));
+  assert.deepEqual(shape(DOCS.zh), shape(DOCS.en));
+  // every contract address quoted in the docs is the deployed one
+  const text = JSON.stringify(DOCS);
+  for (const a of text.match(/0x[0-9a-fA-F]{40}/g) || []) assert.equal(a, '0xEb3736825608665376A5824b180B9028F57D82Dc');
 });
 
 if (process.env.FORK) {

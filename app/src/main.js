@@ -11,6 +11,7 @@ import { viewHome } from './views/home.js';
 import { viewName, setHeaderHook } from './views/name.js';
 import { viewPublish } from './views/publish.js';
 import { viewMe, viewExisting, viewClaim, viewAdmin } from './views/more.js';
+import { viewDocs } from './views/docs.js';
 
 const app = () => document.getElementById('app');
 
@@ -19,7 +20,7 @@ function navLinks() {
     h('a', { href: '#/publish', dataset: { r: 'publish' } }, t('nav.publish')),
     h('a', { href: '#/existing', dataset: { r: 'existing' } }, t('nav.existing')),
     h('a', { href: '#/', onclick: (e) => jump(e, 'pricing') }, t('nav.pricing')),
-    h('a', { href: '#/', onclick: (e) => jump(e, 'faq') }, 'FAQ'),
+    h('a', { href: '#/docs', dataset: { r: 'docs' } }, t('nav.docs')),
     S.wallet.connected ? h('a', { href: '#/me', dataset: { r: 'me' } }, t('nav.me')) : null,
   ];
 }
@@ -70,7 +71,7 @@ function renderFooter() {
         S.chain.deployed && !c.local ? ext(addrLink(c.dotchip), t('foot.contract')) : null,
         S.chain.deployed && !c.local ? ext(addrLink(c.registrar), t('foot.registrar')) : null,
         ext('https://github.com/Dannyamah/tapeout-dotchip', 'GitHub')),
-      h('div', {}, h('b', {}, t('foot.help')), h('a', { href: '#/', onclick: (e) => jump(e, 'faq') }, 'FAQ'), h('a', { href: `mailto:abuse@${c.gatewayDomain}` }, t('foot.abuse')), h('a', { href: '#/admin' }, t('foot.admin'))))));
+      h('div', {}, h('b', {}, t('foot.help')), h('a', { href: '#/docs' }, t('nav.docs')), h('a', { href: '#/', onclick: (e) => jump(e, 'faq') }, 'FAQ'), h('a', { href: `mailto:abuse@${c.gatewayDomain}` }, t('foot.abuse')), h('a', { href: '#/admin' }, t('foot.admin'))))));
 }
 
 let routeSeq = 0;
@@ -88,6 +89,7 @@ async function route() {
     else if (view === 'admin') el = await viewAdmin();
     else if (view === 'publish') el = viewPublish(query);
     else if (view === 'existing') el = viewExisting();
+    else if (view === 'docs') el = viewDocs(param ? decodeURIComponent(param) : '');
     else el = viewHome();
   } catch (e) {
     el = h('div', { class: 'wrap page' }, h('p', { class: 'err' }, e.message || explainRevert(e)));

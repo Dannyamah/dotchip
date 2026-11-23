@@ -1,7 +1,7 @@
 // English / 中文. t(key, vars) falls back to English, then to the key itself. Plain words first; jargon only in "Advanced".
 const EN = {
   // nav
-  'nav.publish': 'Create a site', 'nav.existing': 'Name my site', 'nav.pricing': 'Pricing', 'nav.me': 'My names', 'nav.connect': 'Connect wallet',
+  'nav.publish': 'Create a site', 'nav.existing': 'Name my site', 'nav.pricing': 'Pricing', 'nav.docs': 'Docs', 'nav.me': 'My names', 'nav.connect': 'Connect wallet',
   'nav.disconnect': 'Disconnect', 'nav.lang': '中文', 'nav.menu': 'Menu', 'fork.new': 'New test account',
   // home
   'home.eyebrow': 'Live on X Layer', 'home.title.a': 'Your website on the blockchain, ', 'home.title.b': 'with a name people remember.',
@@ -37,7 +37,7 @@ const EN = {
   'faq.cost.q': 'What does it cost?', 'faq.cost.a': 'The name costs from 0.0065 OKB a year (6+ letters). A brand-new site adds about 0.09 OKB once, mostly TapeKit\'s storage setup fee.',
   'faq.site.q': 'Do I need a website already?', 'faq.site.a': 'No. "Create a site" gives you a clean one-page site you fill in, or you can upload your own files.',
   'faq.own.q': 'Can someone take my name?', 'faq.own.a': 'No. While it\'s paid up only your wallet controls it. If it expires you get 90 extra days to renew before anyone else can register it.',
-  'faq.wallet.q': 'Which wallet do I need?', 'faq.wallet.a': 'Any browser wallet on X Layer. OKX Wallet works best. To create a new site, use a regular wallet address rather than a smart account.',
+  'faq.wallet.q': 'Which wallet do I need?', 'faq.wallet.a': 'Any browser wallet that supports X Layer; OKX Wallet works best, including its smart accounts. The app checks before you pay that your wallet can receive the tokens involved.',
   'faq.circuit.q': 'What is a circuit?', 'faq.circuit.a': 'A tiny program stored on X Layer by TapeOut. DotChip uses circuits to set prices and to decide who can claim subnames. Each site also lives inside one.',
   'faq.safe.q': 'Is my site safe from changes?', 'faq.safe.a': 'Only you can change it. Every visit checks each file against the fingerprint stored on-chain, so a tampered file is never shown.',
   'how.sub': 'No servers, no hosting bills, no code required.', 'faq.sub': 'Still unsure? These cover what most people ask first.', 'cta.sub': 'Names are first come, first served. Short ones go fast.',
@@ -70,7 +70,7 @@ const EN = {
   'sub.allowlist': 'People on my list', 'sub.allowlist.d': 'Only the wallet addresses you add.',
   'sub.holders': 'Holders of a token', 'sub.holders.d': 'Wallets holding your NFT or token, for names of 5+ characters that aren\'t just numbers.',
   'sub.custom': 'Custom circuit (advanced)', 'sub.custom.d': 'Any TapeOut circuit with up to 16 inputs decides.',
-  'sub.gate': 'Token address', 'sub.gate.hint': 'An ERC-20 or ERC-721 contract on X Layer.', 'sub.price': 'Price per subname (OKB)', 'sub.price.hint': 'Leave 0 for free.',
+  'sub.gate': 'Token address', 'sub.gate.hint': 'An ERC-20 or ERC-721 contract on X Layer.', 'sub.gate.required': 'Enter the token contract address: without it nobody passes this rule.', 'sub.price': 'Price per subname (OKB)', 'sub.price.hint': 'Leave 0 for free.',
   'sub.addresses': 'Wallet addresses, one per line', 'sub.processor': 'Processor address', 'sub.circuit': 'Circuit number',
   'sub.save': 'Save rules', 'sub.share': 'Share this claim link:', 'sub.create': 'Give a subname to someone', 'sub.create.d': 'Free for you as the owner.',
   'sub.label': 'Subname', 'sub.to': 'Their wallet address', 'sub.create.btn': 'Create subname',
@@ -116,7 +116,7 @@ const EN = {
   'ex.notyours': 'This circuit is held by {holder}. Only its holder can name it.', 'ex.pick': 'Choose a name for it', 'ex.pick.d': 'We register the name (if needed) and connect it in one go.',
   // wallet
   'wallet.title': 'Connect a wallet', 'wallet.choose': 'Choose the wallet to use with DotChip.', 'wallet.recommended': 'Recommended', 'wallet.get-okx': 'Get OKX Wallet',
-  'wallet.delegated': 'This wallet is a smart account. Creating a new site needs a regular wallet address (smart accounts can\'t receive the gate token). Switch accounts, or use "Advanced" with a circuit you already hold.',
+  'wallet.delegated': 'This wallet can\'t receive the gate token a new site circuit needs (it\'s a contract that doesn\'t accept ERC-1155 tokens). Switch to a regular wallet address, or use "Advanced" with a circuit you already hold.',
   'notdeployed': 'DotChip isn\'t live on this network yet. You can look around; registering is switched off.',
   // admin
   'admin.title': 'Contract ownership', 'admin.d': 'The owner manages reserved names, the fee address and Registrar upgrades (48-hour delay). Ownership moves in two steps: the new owner accepts here.',
@@ -141,7 +141,7 @@ const EN = {
 };
 
 const ZH = {
-  'nav.publish': '创建网站', 'nav.existing': '为我的网站取名', 'nav.pricing': '价格', 'nav.me': '我的名字', 'nav.connect': '连接钱包',
+  'nav.publish': '创建网站', 'nav.existing': '为我的网站取名', 'nav.pricing': '价格', 'nav.docs': '文档', 'nav.me': '我的名字', 'nav.connect': '连接钱包',
   'nav.disconnect': '断开', 'nav.lang': 'EN', 'nav.menu': '菜单', 'fork.new': '新测试账户',
   'home.eyebrow': '已在 X Layer 上线', 'home.title.a': '你的网站上链，', 'home.title.b': '还有一个好记的名字。',
   'home.sub': '注册一个 .chip 名字，几步就把网站发布到 X Layer，分享一个简单的链接。没人能下架它，访客看到的正是你发布的内容。',
@@ -176,7 +176,7 @@ const ZH = {
   'faq.cost.q': '要花多少钱？', 'faq.cost.a': '名字每年 0.0065 OKB 起（6 个字符以上）。全新网站另需一次性约 0.09 OKB，主要是 TapeKit 的存储开通费。',
   'faq.site.q': '我需要先有网站吗？', 'faq.site.a': '不需要。「创建网站」会给你一个干净的单页网站来填写，也可以上传你自己的文件。',
   'faq.own.q': '别人能拿走我的名字吗？', 'faq.own.a': '不能。续费期间只有你的钱包能控制它。到期后还有 90 天宽限期可以续费，之后别人才能注册。',
-  'faq.wallet.q': '需要什么钱包？', 'faq.wallet.a': '任何支持 X Layer 的浏览器钱包，OKX Wallet 最佳。创建新网站请用普通钱包地址，不要用智能账户。',
+  'faq.wallet.q': '需要什么钱包？', 'faq.wallet.a': '任何支持 X Layer 的浏览器钱包都可以，OKX Wallet 最佳（包括它的智能账户）。付款前，应用会先检查你的钱包能否接收相关代币。',
   'faq.circuit.q': '什么是电路？', 'faq.circuit.a': 'TapeOut 存在 X Layer 上的小程序。DotChip 用电路定价、决定谁能领取子名。每个网站也存放在一个电路里。',
   'faq.safe.q': '我的网站会被篡改吗？', 'faq.safe.a': '只有你能修改。每次访问都会用链上存的指纹核对每个文件，被篡改的文件永远不会显示。',
   'how.sub': '不用服务器，不用付托管费，也不用写代码。', 'faq.sub': '还有疑问？这些是大家最常问的。', 'cta.sub': '名字先到先得，短名字很快就没了。',
@@ -207,7 +207,7 @@ const ZH = {
   'sub.allowlist': '名单上的人', 'sub.allowlist.d': '只有你添加的钱包地址。',
   'sub.holders': '某个代币的持有人', 'sub.holders.d': '持有你的 NFT 或代币的钱包，名字需 5 个字符以上且不能全是数字。',
   'sub.custom': '自定义电路（高级）', 'sub.custom.d': '由任意不超过 16 个输入的 TapeOut 电路决定。',
-  'sub.gate': '代币地址', 'sub.gate.hint': 'X Layer 上的 ERC-20 或 ERC-721 合约。', 'sub.price': '每个子名的价格（OKB）', 'sub.price.hint': '填 0 表示免费。',
+  'sub.gate': '代币地址', 'sub.gate.hint': 'X Layer 上的 ERC-20 或 ERC-721 合约。', 'sub.gate.required': '请填写代币合约地址：没有它，没人能通过这条规则。', 'sub.price': '每个子名的价格（OKB）', 'sub.price.hint': '填 0 表示免费。',
   'sub.addresses': '钱包地址，每行一个', 'sub.processor': '处理器地址', 'sub.circuit': '电路编号',
   'sub.save': '保存规则', 'sub.share': '分享这个领取链接：', 'sub.create': '送别人一个子名', 'sub.create.d': '你是持有人，免费。',
   'sub.label': '子名', 'sub.to': '对方的钱包地址', 'sub.create.btn': '创建子名',
@@ -248,7 +248,7 @@ const ZH = {
   'ex.holder': '持有人', 'ex.connect': '请连接持有这个电路的钱包。',
   'ex.notyours': '这个电路由 {holder} 持有。只有持有人能给它取名。', 'ex.pick': '给它选个名字', 'ex.pick.d': '我们会（按需）注册名字并一次连好。',
   'wallet.title': '连接钱包', 'wallet.choose': '选择要在 DotChip 使用的钱包。', 'wallet.recommended': '推荐', 'wallet.get-okx': '获取 OKX Wallet',
-  'wallet.delegated': '这个钱包是智能账户。创建新网站需要普通钱包地址（智能账户收不了门代币）。请切换账户，或在「高级」里使用你已持有的电路。',
+  'wallet.delegated': '这个钱包收不了新网站电路所需的门代币（它是不接受 ERC-1155 代币的合约）。请换用普通钱包地址，或在「高级」里使用你已持有的电路。',
   'notdeployed': 'DotChip 还没在这个网络上线。可以先看看；注册功能暂时关闭。',
   'admin.title': '合约所有权', 'admin.d': '所有者管理保留名、收费地址和注册合约升级（48 小时延时）。所有权分两步转移：新所有者在这里接受。',
   'admin.owner': '所有者', 'admin.pending': '等待接受', 'admin.accept': '接受 {name} 的所有权', 'admin.connect': '请连接应当拥有合约的钱包。',

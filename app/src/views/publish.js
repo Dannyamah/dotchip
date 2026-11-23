@@ -150,7 +150,7 @@ export function viewPublish(query) {
           h('div', { class: 'panel' },
             h('div', { class: 'panel-head' }, h('h3', {}, t('pub.summary')), h('p', { class: 'muted small' }, t('pub.files', { n: plan.files.length, size: fmtBytes(plan.bytes), txs: plan.txs }))),
             h('div', { class: 'summary-name' }, h('span', { class: 'muted small' }, t('pub.your-link')), h('code', { class: 'big' }, hostOf(st.label)))),
-          kind !== 'eoa' ? h('div', { class: 'banner err' }, t('wallet.delegated')) : null,
+          kind === 'cant-receive' ? h('div', { class: 'banner err' }, t('wallet.delegated')) : null,
           adv),
         h('div', { class: 'panel' },
           h('div', { class: 'panel-head' }, h('h3', {}, t('pub.cost'))),

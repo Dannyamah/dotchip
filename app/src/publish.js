@@ -95,11 +95,16 @@ export function createPublisher(cfg, rpc) {
     return { holder, container, opened, live, paths: Number(paths), mine: !!account && !!holder && holder.toLowerCase() === account.toLowerCase() };
   }
 
-  /** A plain account is required: ERC-1155 NAND mints call back into accounts that have code (e.g. EIP-7702 delegation). */
+  /**
+   * Can this account receive the ERC-1155 gate token a tape-out mints? Plain accounts always can. Contract and
+   * EIP-7702 smart accounts can only if they implement onERC1155Received (OKX Wallet's smart account does);
+   * we ask the account itself instead of guessing from its type.
+   */
   async function accountKind(account) {
     const code = await rpc.code(account);
     if (!code || code === '0x') return 'eoa';
-    return code.toLowerCase().startsWith('0xef0100') ? 'delegated' : 'contract';
+    const ret = await rpc.call(account, 'onERC1155Received(address,address,uint256,uint256,bytes)', [account, account, 0, 1, '0x'], null, { from: cfg.processor }).catch(() => '0x');
+    return String(ret).toLowerCase().startsWith('0xf23a6e61') ? 'smart-ok' : 'cant-receive';
   }
 
   /** Tape out the 1-gate site circuit. Returns the new circuit id from the processor's Transfer(0 → you) log. */

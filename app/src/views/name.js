@@ -91,7 +91,10 @@ function subnamesTab(r, refresh) {
       txButton(t('sub.save'), () => {
         const p = okbToWei(price.value);
         if (mode === 'closed') return S.chain.tx.setPolicy(node, ZERO, 0n, 0n, ZERO);
-        if (mode === 'holders') return S.chain.tx.setPolicy(node, P, BigInt(c.holders), p, gate.value.trim() || ZERO);
+        if (mode === 'holders') {
+          if (!/^0x[0-9a-fA-F]{40}$/.test(gate.value.trim())) throw new Error(t('sub.gate.required'));
+          return S.chain.tx.setPolicy(node, P, BigInt(c.holders), p, gate.value.trim());
+        }
         if (mode === 'allowlist') {
           const addrs = list.value.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
           const bad = addrs.find((a) => !/^0x[0-9a-fA-F]{40}$/.test(a));

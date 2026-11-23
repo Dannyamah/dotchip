@@ -289,9 +289,21 @@ await step('中文 toggle', async () => {
   await page.getByRole('button', { name: 'EN' }).click();
 });
 
+await step('docs: contents, live costs and deep links', async () => {
+  await page.goto(BASE + '#/docs');
+  await page.getByRole('heading', { level: 1, name: 'DotChip docs' }).waitFor();
+  await page.locator('#doc-costs .doc-table td', { hasText: '0.08 OKB' }).waitFor({ timeout: 30_000 }); // TapeKit container fee, read live
+  await page.locator('#doc-names .doc-table td', { hasText: '0.0065 OKB' }).waitFor();
+  await page.goto(BASE + '#/docs/policy');
+  await page.waitForFunction(() => { const el = document.getElementById('doc-policy'); return el && window.scrollY > 500 && Math.abs(el.getBoundingClientRect().top) < 200; }, null, { timeout: 15_000 });
+  await page.waitForTimeout(2500); // live tables above finish loading: the section must stay in view
+  assert.ok(await page.evaluate(() => Math.abs(document.getElementById('doc-policy').getBoundingClientRect().top) < 200), 'deep link stays on the section');
+  await page.locator('.doc-toc a.on', { hasText: 'Write your own rule circuit' }).waitFor();
+});
+
 await step('mobile width: no horizontal scroll', async () => {
   await page.setViewportSize({ width: 375, height: 800 });
-  for (const r of ['', '#/publish', `#/name/${SITE}`, `#/claim/${SITE}`]) {
+  for (const r of ['', '#/publish', `#/name/${SITE}`, `#/claim/${SITE}`, '#/docs']) {
     await page.goto(BASE + r);
     await page.waitForTimeout(800);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
