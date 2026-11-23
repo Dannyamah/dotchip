@@ -55,6 +55,24 @@ async function searchResult(box, raw) {
 const FAQ = ['what', 'two', 'cost', 'site', 'own', 'wallet', 'circuit', 'safe'];
 const PRICES = [['6+', '0.0065', '≈ $0.50'], ['5', '0.065', '≈ $5'], ['4', '0.26', '≈ $20'], ['3', '1', '≈ $77']];
 
+const sectionHead = (eyebrow, title, sub) => h('div', { class: 'section-head' }, h('span', { class: 'eyebrow' }, eyebrow), h('h2', {}, title), sub ? h('p', { class: 'muted' }, sub) : null);
+
+/** The hero illustration: a real-looking named site, its ownership card and its verification badge. Pure HTML/CSS. */
+function heroArt() {
+  return h('div', { class: 'hero-art', 'aria-hidden': 'true' },
+    h('div', { class: 'art-browser' },
+      h('div', { class: 'art-bar' }, h('i'), h('i'), h('i'), h('span', { class: 'art-url' }, icon('shield', 13), 'ada.dotchip.xyz')),
+      h('div', { class: 'art-site' },
+        h('div', { class: 'art-avatar' }, 'A'),
+        h('div', { class: 'art-title' }, 'Ada Lovelace'),
+        h('div', { class: 'art-line' }), h('div', { class: 'art-line short' }),
+        h('div', { class: 'art-link' }, 'Notes'), h('div', { class: 'art-link' }, 'Research'), h('div', { class: 'art-link' }, 'Contact'))),
+    h('div', { class: 'art-card own' },
+      h('div', { class: 'art-card-k' }, t('art.name')), h('div', { class: 'art-card-v' }, 'ada.chip'),
+      h('div', { class: 'art-card-row' }, h('span', { class: 'pill good' }, h('i', { class: 'dot' }), t('status.ok')), h('span', { class: 'mono small muted' }, '0x7a3f…c19e'))),
+    h('div', { class: 'art-card verify' }, icon('check', 16), h('div', {}, h('b', {}, t('art.verified')), h('div', { class: 'mono small muted' }, 'SHA-256 · X Layer'))));
+}
+
 export function viewHome() {
   const box = h('div', { class: 'search-result', 'aria-live': 'polite' });
   const run = debounce((v) => searchResult(box, v), 280);
@@ -64,66 +82,65 @@ export function viewHome() {
 
   return h('div', { class: 'home' },
     h('section', { class: 'hero' },
-      h('div', { class: 'hero-grid', 'aria-hidden': 'true' }),
-      h('div', { class: 'wrap' },
-        notDeployedBanner(),
-        h('span', { class: 'eyebrow' }, h('i', { class: 'dot' }), t('home.eyebrow')),
-        h('h1', {}, t('home.title.a'), h('span', { class: 'grad' }, t('home.title.b'))),
-        h('p', { class: 'lead' }, t('home.sub')),
-        h('form', { class: 'search', role: 'search', onsubmit: (e) => { e.preventDefault(); searchResult(box, input.value); } },
-          icon('search', 22), input, h('span', { class: 'suffix' }, '.chip'),
-          h('button', { class: 'btn primary', type: 'submit' }, t('home.search'))),
-        h('div', { class: 'try' }, h('span', { class: 'muted small' }, t('home.try')), ['studio', 'satoshi', 'mydao'].map((n) => h('button', { class: 'chip-btn', type: 'button', onclick: () => tryName(n) }, n + '.chip'))),
-        box,
-        h('div', { class: 'transform', 'aria-label': t('home.transform') },
-          h('div', { class: 'url before' }, h('span', { class: 'muted small' }, t('home.before')), h('code', {}, '1858-2-323.tapekit.org')),
-          h('span', { class: 'transform-arrow' }, icon('arrow', 22)),
-          h('div', { class: 'url after' }, h('span', { class: 'muted small' }, t('home.after')), h('code', {}, 'ada.dotchip.xyz'))))),
+      h('div', { class: 'wrap hero-cols' },
+        h('div', { class: 'hero-copy' },
+          notDeployedBanner(),
+          h('span', { class: 'eyebrow' }, h('i', { class: 'dot live' }), t('home.eyebrow')),
+          h('h1', {}, t('home.title.a'), h('span', { class: 'hl' }, t('home.title.b'))),
+          h('p', { class: 'lead' }, t('home.sub')),
+          h('form', { class: 'search', role: 'search', onsubmit: (e) => { e.preventDefault(); searchResult(box, input.value); } },
+            icon('search', 22), input, h('span', { class: 'suffix' }, '.chip'),
+            h('button', { class: 'btn primary', type: 'submit' }, t('home.search'))),
+          h('div', { class: 'try' }, h('span', { class: 'muted small' }, t('home.try')), ['studio', 'satoshi', 'mydao'].map((n) => h('button', { class: 'chip-btn', type: 'button', onclick: () => tryName(n) }, n + '.chip'))),
+          box),
+        heroArt())),
+
+    h('section', { class: 'strip-band' },
+      h('div', { class: 'wrap transform', 'aria-label': t('home.transform') },
+        h('div', { class: 'url before' }, h('span', { class: 'url-k' }, t('home.before')), h('code', {}, '1858-2-323.tapekit.org')),
+        h('span', { class: 'transform-arrow' }, icon('arrow', 22)),
+        h('div', { class: 'url after' }, h('span', { class: 'url-k' }, t('home.after')), h('code', {}, 'ada.dotchip.xyz')))),
 
     h('section', { class: 'band', id: 'how' },
       h('div', { class: 'wrap' },
-        h('span', { class: 'eyebrow' }, t('how.eyebrow')),
-        h('h2', {}, t('how.title')),
-        h('ol', { class: 'steps3' }, [['search', 1], ['upload', 2], ['link', 3]].map(([ic, n]) =>
-          h('li', {}, h('span', { class: 'step-n' }, n), h('span', { class: 'step-ico' }, icon(ic, 22)), h('h3', {}, t(`how.${n}.t`)), h('p', { class: 'muted' }, t(`how.${n}.d`))))),
+        sectionHead(t('how.eyebrow'), t('how.title'), t('how.sub')),
+        h('ol', { class: 'steps3' }, [1, 2, 3].map((n) => h('li', {}, h('span', { class: 'step-n' }, '0' + n), h('h3', {}, t(`how.${n}.t`)), h('p', { class: 'muted' }, t(`how.${n}.d`))))),
         h('div', { class: 'paths' },
           h('a', { class: 'path primary', href: '#/publish' }, h('span', { class: 'path-ico' }, icon('sparkle', 24)), h('div', {}, h('h3', {}, t('path.new.t')), h('p', {}, t('path.new.d'))), icon('arrow')),
           h('a', { class: 'path', href: '#/existing' }, h('span', { class: 'path-ico' }, icon('link', 24)), h('div', {}, h('h3', {}, t('path.have.t')), h('p', {}, t('path.have.d'))), icon('arrow'))))),
 
     h('section', { class: 'band alt' },
       h('div', { class: 'wrap' },
-        h('span', { class: 'eyebrow' }, t('feat.eyebrow')),
-        h('h2', {}, t('feat.title')),
+        sectionHead(t('feat.eyebrow'), t('feat.title')),
         h('div', { class: 'bento' },
-          h('div', { class: 'tile big' }, icon('shield', 26), h('h3', {}, t('feat.verify.t')), h('p', { class: 'muted' }, t('feat.verify.d')),
-            h('div', { class: 'verify-demo' }, h('code', {}, 'index.html'), h('span', { class: 'pill good' }, icon('check', 14), 'SHA-256'), h('code', { class: 'muted' }, '0x8f11…7497'))),
+          h('div', { class: 'tile big ink' }, icon('shield', 28), h('h3', {}, t('feat.verify.t')), h('p', {}, t('feat.verify.d')),
+            h('div', { class: 'verify-demo' }, h('code', {}, 'index.html'), h('span', { class: 'pill good' }, icon('check', 14), 'SHA-256'), h('code', { class: 'faint' }, '0x8f11…7497'))),
           h('div', { class: 'tile' }, icon('wallet', 26), h('h3', {}, t('feat.own.t')), h('p', { class: 'muted' }, t('feat.own.d'))),
           h('div', { class: 'tile' }, icon('users', 26), h('h3', {}, t('feat.sub.t')), h('p', { class: 'muted' }, t('feat.sub.d'))),
           h('div', { class: 'tile wide' }, icon('chip', 26), h('h3', {}, t('feat.circuit.t')), h('p', { class: 'muted' }, t('feat.circuit.d')), S.cfg?.circuits?.pricing ? pricingCircuit(5, 1) : null),
           h('div', { class: 'tile strip' }, icon('globe', 26), h('h3', {}, t('feat.open.t')), h('p', { class: 'muted' }, t('feat.open.d')))))),
 
     h('section', { class: 'band', id: 'pricing' },
-      h('div', { class: 'wrap narrow' },
-        h('span', { class: 'eyebrow' }, t('price.eyebrow')),
-        h('h2', {}, t('price.title')),
-        h('p', { class: 'lead small' }, t('price.sub')),
-        h('div', { class: 'price-table', role: 'table' },
-          h('div', { class: 'pt-row head', role: 'row' }, h('span', { role: 'columnheader' }, t('price.col.len')), h('span', { role: 'columnheader' }, t('price.col.okb')), h('span', { role: 'columnheader' }, t('price.col.usd'))),
-          PRICES.map(([len, okb, usd], i) => h('div', { class: 'pt-row' + (i === 0 ? ' hl' : ''), role: 'row' },
-            h('span', { role: 'cell' }, h('b', {}, t('price.chars', { n: len })), i === 0 ? h('span', { class: 'pill good' }, t('price.popular')) : null),
-            h('span', { role: 'cell', class: 'mono' }, okb, ' OKB'), h('span', { role: 'cell', class: 'muted' }, usd)))),
-        h('div', { class: 'note-card' }, icon('sparkle', 20), h('div', {}, h('b', {}, t('price.setup.t')), h('p', { class: 'muted small' }, t('price.setup.d')))))),
+      h('div', { class: 'wrap pricing-cols' },
+        sectionHead(t('price.eyebrow'), t('price.title'), t('price.sub')),
+        h('div', {},
+          h('div', { class: 'price-table', role: 'table' },
+            h('div', { class: 'pt-row head', role: 'row' }, h('span', { role: 'columnheader' }, t('price.col.len')), h('span', { role: 'columnheader' }, t('price.col.okb')), h('span', { role: 'columnheader' }, t('price.col.usd'))),
+            PRICES.map(([len, okb, usd], i) => h('div', { class: 'pt-row' + (i === 0 ? ' hl' : ''), role: 'row' },
+              h('span', { role: 'cell' }, h('b', {}, t('price.chars', { n: len })), i === 0 ? h('span', { class: 'pill accent' }, t('price.popular')) : null),
+              h('span', { role: 'cell', class: 'mono' }, okb, ' OKB'), h('span', { role: 'cell', class: 'muted' }, usd)))),
+          h('div', { class: 'note-card' }, icon('sparkle', 20), h('div', {}, h('b', {}, t('price.setup.t')), h('p', { class: 'muted small' }, t('price.setup.d'))))))),
 
     h('section', { class: 'band alt', id: 'faq' },
-      h('div', { class: 'wrap narrow' },
-        h('span', { class: 'eyebrow' }, 'FAQ'),
-        h('h2', {}, t('faq.title')),
+      h('div', { class: 'wrap faq-cols' },
+        sectionHead('FAQ', t('faq.title'), t('faq.sub')),
         h('div', { class: 'faq' }, FAQ.map((k) => h('details', {}, h('summary', {}, t(`faq.${k}.q`)), h('p', {}, t(`faq.${k}.a`))))))),
 
     h('section', { class: 'cta' },
       h('div', { class: 'wrap' },
         h('h2', {}, t('cta.title')),
+        h('p', { class: 'cta-sub' }, t('cta.sub')),
         h('div', { class: 'result-actions center' },
-          h('a', { class: 'btn primary lg', href: '#/publish' }, icon('sparkle', 18), t('path.new.t')),
-          h('button', { class: 'btn ghost lg', onclick: () => { window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => input.focus(), 300); } }, icon('search', 18), t('cta.search'))))));
+          h('a', { class: 'btn accent lg', href: '#/publish' }, icon('sparkle', 18), t('path.new.t')),
+          h('button', { class: 'btn on-ink lg', onclick: () => { window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => input.focus(), 300); } }, icon('search', 18), t('cta.search'))))));
 }

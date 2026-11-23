@@ -21,11 +21,13 @@ function statics() {
   fs.mkdirSync(out, { recursive: true });
   fs.copyFileSync(path.join(here, 'index.html'), path.join(out, 'index.html'));
   fs.writeFileSync(path.join(out, 'config.json'), JSON.stringify(config(), null, 2) + '\n');
+  fs.mkdirSync(path.join(out, 'fonts'), { recursive: true });
+  for (const f of fs.readdirSync(path.join(here, 'fonts'))) fs.copyFileSync(path.join(here, 'fonts', f), path.join(out, 'fonts', f));
 }
 
 const opts = {
   entryPoints: { app: path.join(here, 'src/main.js'), 'app-css': path.join(here, 'src/style.css') },
-  bundle: true, format: 'esm', target: 'es2022', minify: !serve, sourcemap: false, outdir: out,
+  bundle: true, external: ['./fonts/*'], format: 'esm', target: 'es2022', minify: !serve, sourcemap: false, outdir: out,
   entryNames: '[name]', legalComments: 'none', logLevel: 'warning',
 };
 const rename = () => { const a = path.join(out, 'app-css.css'); if (fs.existsSync(a)) fs.renameSync(a, path.join(out, 'app.css')); };
@@ -39,7 +41,7 @@ if (!serve) {
 } else {
   const ctx = await context({ ...opts, plugins: [{ name: 'post', setup(b) { b.onEnd(() => { rename(); statics(); }); } }] });
   await ctx.watch();
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain' };
   http.createServer((req, res) => {
     const p = path.join(out, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+$/, '') || 'index.html');
     const file = p.startsWith(out) && fs.existsSync(p) && fs.statSync(p).isFile() ? p : path.join(out, 'index.html');

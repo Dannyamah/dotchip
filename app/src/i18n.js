@@ -40,6 +40,8 @@ const EN = {
   'faq.wallet.q': 'Which wallet do I need?', 'faq.wallet.a': 'Any browser wallet on X Layer. OKX Wallet works best. To create a new site, use a regular wallet address rather than a smart account.',
   'faq.circuit.q': 'What is a circuit?', 'faq.circuit.a': 'A tiny program stored on X Layer by TapeOut. DotChip uses circuits to set prices and to decide who can claim subnames. Each site also lives inside one.',
   'faq.safe.q': 'Is my site safe from changes?', 'faq.safe.a': 'Only you can change it. Every visit checks each file against the fingerprint stored on-chain, so a tampered file is never shown.',
+  'how.sub': 'No servers, no hosting bills, no code required.', 'faq.sub': 'Still unsure? These cover what most people ask first.', 'cta.sub': 'Names are first come, first served. Short ones go fast.',
+  'art.name': 'Your name', 'art.verified': 'Verified on every visit',
   'cta.title': 'Claim your name before someone else does.', 'cta.search': 'Search names',
   // labels
   'label.short': 'Too short: at least {min} characters.', 'label.long': 'Too long: 32 characters at most.', 'label.chars': 'Use letters a–z, numbers and hyphens only.',
@@ -177,6 +179,8 @@ const ZH = {
   'faq.wallet.q': '需要什么钱包？', 'faq.wallet.a': '任何支持 X Layer 的浏览器钱包，OKX Wallet 最佳。创建新网站请用普通钱包地址，不要用智能账户。',
   'faq.circuit.q': '什么是电路？', 'faq.circuit.a': 'TapeOut 存在 X Layer 上的小程序。DotChip 用电路定价、决定谁能领取子名。每个网站也存放在一个电路里。',
   'faq.safe.q': '我的网站会被篡改吗？', 'faq.safe.a': '只有你能修改。每次访问都会用链上存的指纹核对每个文件，被篡改的文件永远不会显示。',
+  'how.sub': '不用服务器，不用付托管费，也不用写代码。', 'faq.sub': '还有疑问？这些是大家最常问的。', 'cta.sub': '名字先到先得，短名字很快就没了。',
+  'art.name': '你的名字', 'art.verified': '每次访问都校验',
   'cta.title': '趁还没被抢走，拿下你的名字。', 'cta.search': '搜索名字',
   'label.short': '太短：至少 {min} 个字符。', 'label.long': '太长：最多 32 个字符。', 'label.chars': '只能用 a–z、数字和连字符。',
   'label.hyphen-edge': '不能以连字符开头或结尾。', 'label.double-hyphen': '不能连续两个连字符。',
