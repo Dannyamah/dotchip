@@ -1,37 +1,24 @@
 // DotChip gateway (Cloudflare Worker).
 //
-//   dotchip.xyz, www.dotchip.xyz   landing page
+//   dotchip.xyz, www.dotchip.xyz   the DotChip app (static assets from ../app/dist)
 //   <label>.dotchip.xyz/<path>      DotChip.resolveHost(label) on X Layer, then:
 //       TapeKit site → read <path> from SiteRegistry, verify SHA-256, serve (the name stays in the address bar)
 //       FabX site    → 302 to r1-<container>-deweb.fabx.tech/<path> (the owner keeps FabX traffic rewards)
 //       no site      → profile page; expired / stale / missing → notice page (no scripts)
 //
-// Config (wrangler vars): DOTCHIP_ADDRESS (registry; if unset, the Phase 0 map in names.js is used),
-// XLAYER_RPCS (comma-separated, optional).
+// Config (wrangler vars): DOTCHIP_ADDRESS (the registry, required), XLAYER_RPCS (comma-separated, optional;
+// for a fork or a private node).
 // Site reading and verification use TapeKit's kernel (MIT, vendored), the same code as TapeKit's own server tier.
-import { createKernel, createMemoryCache, XLAYER_MAINNET, KernelError, InputError } from '../vendor/tapekit-kernel/index.js';
+import { KernelError, InputError } from '../vendor/tapekit-kernel/index.js';
+import { getKernel, rpcsOf } from './site-reader.js';
 import { fileResponse, docPage } from './tapekit-serve.js';
-import { NAMES, RESERVED, fabxUrl } from './names.js';
+import { RESERVED, fabxUrl } from './names.js';
 import { ROOT_DOMAIN, labelOf } from './host.js';
 import { resolveHost, fabxSite, DEFAULT_RPCS } from './registry.js';
 
 const FRESH_MS = 60_000; // serve from cache without revalidating for this long
 const KEEP_S = 86_400; // keep cached pages (served stale while revalidating) for a day
 const EXPLORER = 'https://www.oklink.com/xlayer';
-
-const rpcsOf = (env) => (env?.XLAYER_RPCS ? String(env.XLAYER_RPCS).split(',').map((s) => s.trim()).filter(Boolean) : null);
-
-// One kernel per isolate. With XLAYER_RPCS set, the site reader uses the same nodes as the registry reads
-// (otherwise a fork or private node would resolve names on one chain and read sites from another).
-let kernel = null;
-const getKernel = (env) => {
-  if (kernel) return kernel;
-  const rpcs = rpcsOf(env);
-  return (kernel = createKernel({
-    networks: [XLAYER_MAINNET], cache: createMemoryCache({ maxBytes: 32 * 1024 * 1024 }), locale: 'en',
-    ...(rpcs ? { rpcUrls: { 196: rpcs }, quorum: 1 } : {}),
-  }));
-};
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const shell = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
@@ -57,10 +44,8 @@ async function serveApp(request, env) {
   return new Response(res.body, { status: res.status, headers: h });
 }
 
-function landing(registryMode) {
-  const demo = registryMode ? '' : `<p class="muted">Gateway preview. Try:</p><ul>${Object.keys(NAMES).map((n) => `<li><a href="https://${n}.${ROOT_DOMAIN}/">${n}.chip</a></li>`).join('')}</ul>`;
-  return page(200, 'DotChip', `<h1>DotChip</h1><p>Human-readable names for on-chain websites on X Layer. <code>ada.chip</code> opens at <code>ada.${ROOT_DOMAIN}</code>.</p>${demo}`);
-}
+// Only when the app's assets aren't bound (tests, local runs without a build).
+const landing = () => page(200, 'DotChip', `<h1>DotChip</h1><p>Human-readable names for on-chain websites on X Layer. <code>ada.chip</code> opens at <code>ada.${ROOT_DOMAIN}</code>.</p>`);
 
 function profile(label, r, note) {
   const rows = [
@@ -98,14 +83,7 @@ const redirect = (location, label) =>
 
 async function handleName(url, label, env) {
   const registry = env?.DOTCHIP_ADDRESS;
-  if (!registry) {
-    // Phase 0 fallback: hardcoded map
-    const entry = NAMES[label];
-    if (!entry) return page(404, 'Not registered', `<h1>${esc(label)}.chip isn't registered yet</h1>`);
-    if (entry.kind === 'fabx') return redirect(fabxUrl(entry.container) + url.pathname + url.search, label);
-    const { response } = await serveTapekit(url, label, entry.tape, env);
-    return response || page(404, 'No site', `<h1>${esc(label)}.chip has no site</h1>`);
-  }
+  if (!registry) return page(500, 'Not configured', '<h1>Gateway not configured</h1><p>DOTCHIP_ADDRESS is not set.</p>');
 
   const rpcs = rpcsOf(env) || DEFAULT_RPCS;
   const r = await resolveHost({ rpcs, registry }, label);
@@ -126,7 +104,8 @@ async function handleName(url, label, env) {
 
 // ---------------------------------------------------------------- cache (stale-while-revalidate)
 
-const cacheKey = (url) => new Request(`https://${ROOT_DOMAIN}/__dotchip_cache/${url.hostname}${url.pathname}`);
+// The query string is part of the key: FabX redirects carry it, so one visitor's query must not reach another.
+const cacheKey = (url) => new Request(`https://${ROOT_DOMAIN}/__dotchip_cache/${url.hostname}${url.pathname}${url.search}`);
 
 async function render(url, label, env) {
   try {
@@ -163,7 +142,7 @@ export default {
     const label = labelOf(url.hostname);
     if (label === null) return new Response('Unknown host', { status: 404 });
     if (label === undefined) return page(400, 'Bad address', `<h1>That address isn't a DotChip name</h1>`);
-    if (label === '' || label === 'www') return env?.ASSETS ? serveApp(request, env) : landing(!!env?.DOTCHIP_ADDRESS);
+    if (label === '' || label === 'www') return env?.ASSETS ? serveApp(request, env) : landing();
     if (RESERVED.has(label)) return page(404, 'Reserved', `<h1>${esc(label)}.chip is reserved</h1>`);
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
 

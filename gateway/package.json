@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node test/smoke.mjs",
+    "test:fork": "node test/registry.mjs",
     "dev": "wrangler dev -c wrangler.dev.toml",
     "deploy": "npm --prefix ../app run build && wrangler deploy"
   },

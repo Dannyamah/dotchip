@@ -96,7 +96,7 @@ await test('site plan: paths, chunks, hashes, warnings', async () => {
   assert.equal(plan.files[1].contentType, 'text/html');
   assert.equal(plan.files[0].sha, '0x' + execFileSync('shasum', ['-a', '256'], { input: big }).toString().split(' ')[0]);
   const keys = plan.warnings.map((w) => w.key).sort();
-  assert.deepEqual(keys, ['warn.absolute-path', 'warn.offchain-script']);
+  assert.deepEqual(keys, ['warn.offchain-script']); // root-relative links (/about) are fine: TapeKit allows them
   const none = await planSite([{ path: 'a.css', bytes: new Uint8Array(1) }]);
   assert.ok(none.warnings.some((w) => w.key === 'warn.no-index'));
   assert.equal(cleanPath('/a//b.html'), 'a/b.html');
@@ -120,6 +120,14 @@ await test('site references', () => {
   assert.deepEqual(parseSiteRef(`${A}#5`), { kind: 'circuit', processor: A.toLowerCase(), id: 5n });
   assert.equal(parseSiteRef('1.3.5'), null); // Base, not X Layer
   assert.equal(parseSiteRef('nonsense'), null);
+});
+
+await test('FabX site() decoding: an unpublished container returns an empty CID, not "no data"', () => {
+  const sig = ['string', 'uint256', 'address', 'uint256'];
+  const empty = cast('abi-encode', 'f(string,uint256,address,uint256)', '', '0', '0x0000000000000000000000000000000000000000', '0');
+  assert.equal(decode(sig, empty)[0], ''); // 322 hex chars: a length check can't tell this apart from a real site
+  const real = cast('abi-encode', 'f(string,uint256,address,uint256)', 'bafybeicyeekhdf37rj2l4t77uivfqaxchg7xx32bsvp3ucnc43w5mezh2e', '3', A, '1795434832');
+  assert.equal(decode(sig, real)[0], 'bafybeicyeekhdf37rj2l4t77uivfqaxchg7xx32bsvp3ucnc43w5mezh2e');
 });
 
 await test('every English string has a Chinese translation', () => {

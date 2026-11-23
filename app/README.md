@@ -8,18 +8,18 @@ The app at `dotchip.xyz`. It does four things:
 
 It also has built-in docs at `#/docs` (`src/docs-content.js`, English and 中文), whose prices, fees and addresses are read live from config and the chain.
 
-It has no runtime dependencies. The ABI codec, RPC client and wallet layer are in `src/`, and keccak comes from TapeKit's vendored kernel. The build is about 85 KB, written in English and 中文.
+It has no runtime dependencies. The ABI codec, RPC client and wallet layer are in `src/`, and keccak comes from TapeKit's vendored kernel. The build is about 180 KB of JavaScript (56 KB gzipped, most of it the bilingual text and docs) and uses only relative paths and self-hosted fonts, so `dist/` can itself be published as a DeWEB site.
 
 ## Publish flow
 
 | Step | Contract call | Cost on X Layer |
 |---|---|---|
+| Register the name (first, so it's yours before the costlier steps) | Registrar `register(label, you, years)` | from 0.0065 OKB/year |
 | Mint 1 NAND gate | `transistors.mint(0, 1)` | 0.00132 OKB |
 | Tape out the 1-gate site circuit | `processor#344.tapeout(0x00000002000002, 1, 1)` | 0.0013 OKB |
 | Open the circuit's container | TapeKit opener `open(processor, id)` | 0.08 OKB |
 | Activate the site | DomainBinding `bind("<id>.2.344.tape", container, 120)` | free |
 | Write files | SiteRegistry `putFile` / `appendChunk`, ≤ 24,000 bytes each | gas only |
-| Register the name | Registrar `register(label, you, years)` | from 0.0065 OKB/year |
 | Point the name at the site | DotChip `setTarget(node, processor, id)` | gas only |
 
 A one-page template site takes 7 wallet confirmations and about 0.09 OKB in total. Opening the container accounts for most of that.
@@ -32,7 +32,7 @@ A one-page template site takes 7 wallet confirmations and about 0.09 OKB in tota
 
 Each transaction is also simulated against a public node before the wallet opens, so a revert shows as a readable reason (in English or 中文) instead of a failed transaction.
 
-**Wallets:** the app finds wallets through EIP-6963 and puts OKX Wallet first. Publishing a new site needs a plain wallet, not a smart account. NAND gates are ERC-1155 tokens, and EIP-7702 smart accounts can't receive them, so the app detects those and says so.
+**Wallets:** the app finds wallets through EIP-6963 and puts OKX Wallet first. Tape-out mints a NAND gate as an ERC-1155 token, so a new site needs an account that can receive one. Plain wallets always can. For a smart account (contract or EIP-7702), the app calls its `onERC1155Received` before anything is sent and only warns when it would refuse. OKX Wallet's smart account accepts it.
 
 ## Develop
 
@@ -46,18 +46,18 @@ npm run build:fork && npm run e2e    # browser end-to-end on the fork
 
 The e2e suite (Playwright) runs a test wallet that sends transactions through anvil from impersonated accounts, so no keys are involved. It drives every flow in a real browser and checks the end state on-chain:
 1. Search, including circuit pricing, reserved names and label rules.
-2. A full publish, checking the stored bytes and their SHA-256.
+2. A full publish, checking that the name is registered first, the stored bytes and their SHA-256.
 3. A resumed re-publish that sends nothing.
 4. Profile text and primary name.
 5. An allowlist policy with a price: a stranger is denied and an allowlisted user is allowed, then claims, pays and owns the subname. The 95% owner share is paid out.
-6. Naming the real `1.2.344` site as its holder, and a non-holder being refused.
+6. Naming the real `1.2.344` site as its holder (with no false FabX match), and a non-holder being refused.
 7. Readable errors for wallet rejections and contract reverts.
 8. 中文.
 9. No horizontal scroll at 375 px wide.
 10. No console errors.
 
-`GATEWAY=1 npm run e2e` also renders the published site through the gateway Worker code.
+`GATEWAY=1 npm run e2e` also renders the published site through the gateway Worker code. 17 steps in all.
 
 ## Deploy
 
-`npm run build` writes `dist/` from `config/mainnet.json`. The gateway serves `dist/` on `dotchip.xyz` and `www`, and `cd ../gateway && npm run deploy` builds it first. After the contracts are deployed, fill in `dotchip`, `registrar` and `circuits` in `config/mainnet.json`. Until then, the app shows a "not deployed yet" banner and disables writes.
+`npm run build` writes `dist/` from `config/mainnet.json`. The gateway serves `dist/` on `dotchip.xyz` and `www`, and `cd ../gateway && npm run deploy` builds it first. `config/mainnet.json` holds the deployed addresses (see `../docs/DEPLOYMENTS.md`). With `dotchip` or `registrar` empty, the app shows a "not deployed yet" banner and disables writes.

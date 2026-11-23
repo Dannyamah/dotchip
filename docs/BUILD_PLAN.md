@@ -81,7 +81,7 @@ ENS names point at Ethereum addresses and IPFS. DotChip names point at **TapeOut
 | D12 | Gateway: TapeKit sites | **Reverse-proxy.** Read files from SiteRegistry, check each file's SHA-256 against the chain in the Worker, serve under the name. | The headline demo must keep the name in the address bar |
 | D13 | Gateway: FabX sites | **302 redirect** to `r1-{container}-deweb.fabx.tech`, explained on screen | FabX counts traffic rewards only through its own gateway |
 | D14 | Publishing | Direct calls to TapeKit `SiteRegistry.putFile` / `appendChunk` / `setFallback` from the user's wallet | Doesn't depend on any pipeline we don't control |
-| D15 | Gas and OKB for newcomers | A sponsored first registration: a small relayer, or a top-up of about 0.001 OKB from a faucet wallet with per-user limits. Show "how to get OKB" (OKX app or wallet) in EN/中文. | Non-crypto users can't start without gas |
+| D15 | Gas and OKB for newcomers | A sponsored first registration: a small relayer, or a top-up of about 0.001 OKB from a faucet wallet with per-user limits. Show "how to get OKB" (OKX app or wallet) in EN/中文. **Not built (24 Nov).** A new site costs about 0.09 OKB, mostly the container fee, so a gas top-up alone wouldn't unblock newcomers. | Non-crypto users can't start without gas |
 | D17 | Web-address namespace | Top-level names and `child-parent` subnames share one flat namespace of web addresses. Uniqueness is enforced on-chain, so `my.site` and `my-site` can't both exist. `--` is banned. | Without this, one name could hijack another's address |
 | D18 | Processor for DotChip's circuits | **#344** (TapeKit's own). The factory is frozen, so DotChip can't create its own processor. Total cost 0.067 OKB. | Ties DotChip to TapeKit, not to a competitor |
 | D16 | Brand reservation and abuse | Reserve TapeOut, FabX, OKX and X Layer brands plus system labels (`app`, `api`, `docs`, `status`, `www`). Gateway blocklist, a report link on every page, and a takedown process. | A readable-name layer invites impersonation and phishing; protects the domain |
@@ -93,11 +93,10 @@ ENS names point at Ethereum addresses and IPFS. DotChip names point at **TapeOut
  user ──►   │ Registrar ──eval──► Pricing circuit               │
  (wallet)   │    │                                              │
             │    ▼                                              │
-            │ NameRegistry (ERC-721) ──► Resolver               │
-            │    │                        ├ target circuit (processor, id)
-            │    │                        ├ addr, text records  │
-            │    └─ subnames ──eval──► Policy circuit (per parent)
-            │ ReverseRegistrar                                  │
+            │ DotChip (one contract, ERC-721):                  │
+            │    ├ names, records: target circuit, addr, text   │
+            │    ├ subnames ──eval──► Policy circuit (per parent)
+            │    └ reverse (primary) names                      │
             │ TapeKit SiteRegistry ◄── publish flow (putFile)   │
             │ DomainBinding ◄── free activation (fee 0 on X Layer)
             └───────────────────────┬───────────────────────────┘
@@ -111,9 +110,9 @@ Folders:
 - `contracts/`: Foundry.
 - `circuits/`: pricing and policy netlists, truth-table tests, tape-out scripts.
 - `gateway/`: Cloudflare Worker.
-- `app/`: the publish-and-name dApp, itself published to DeWEB.
-- `sdk/`: an internal helper library, not published.
-- `extension/`: **cut**. The folder stays as a placeholder.
+- `app/`: the publish-and-name dApp; its build is DeWEB-clean, so it can be published to DeWEB itself.
+- `dev/`: `fork.sh`, a local X Layer fork with DotChip deployed, for the app and gateway tests.
+- No `sdk/` or `extension/` folders: both were cut.
 
 ## 4. Phases
 
@@ -151,8 +150,8 @@ Folders:
 
 ### Phase 1: Contracts (Nov 20–25)
 
-**Status (20 Nov): built and tested; mainnet deployment waits on a funded deployer wallet.**
-- 49 unit tests and 3 invariants pass.
+**Status (23 Nov): deployed to X Layer mainnet and verified on Sourcify** (addresses in `docs/DEPLOYMENTS.md`). The owner still has to accept ownership.
+- 50 unit tests and 3 invariants pass.
 - A fork test on live X Layer passes.
 - Slither is clean at high and medium severity.
 - Deployment is rehearsed on a fork; see `docs/DEPLOYMENTS.md`.
@@ -176,7 +175,7 @@ Folders:
 - Each circuit passes an exhaustive truth-table check.
 - On a fork, the real processor's `eval` matches the simulator.
 - The policy input layout is documented in `contracts/README.md`.
-- Still to do: the mainnet tape-out (0.067 OKB).
+- Taped out on mainnet on 23 Nov: pricing #2, holders #3, allowlist #4 on processor #344.
 
 1. **Pricing circuit:** 6-bit length plus 4-bit years in, 2-bit tier out. Exhaustive truth-table test. Tape out with the fewest gates possible.
 2. **Policy circuits** (two examples):
@@ -187,7 +186,7 @@ Folders:
 
 ### Phase 3: Gateway (Nov 24–28)
 
-**Status (20 Nov): registry mode is built and tested against a fork deployment.**
+**Status (24 Nov): live on `*.dotchip.xyz` in registry mode against the mainnet DotChip.** The fork test (`npm run test:fork`) now creates its own fixtures; the Phase 0 hardcoded map is gone.
 - TapeKit sites are proxied.
 - FabX sites redirect to FabX's own container address (derived through FabX's opener `0x660b…`).
 - Profile, expired and stale pages work.
@@ -205,15 +204,16 @@ Folders:
 
 ### Phase 4: The publish-and-name app (Nov 26–Dec 2)
 
-**Status (23 Nov): built and tested end to end on a fork. Not yet live on mainnet.**
-- **Built:** search, register, the publish wizard (template or folder), naming an existing site, manage, the subname claim page, my names, EN/中文.
-- **Tests:** 11 unit tests, plus 15 browser tests that check the end state on-chain. The gateway renders a site published through the app.
+**Status (24 Nov): live at https://dotchip.xyz against mainnet. No names are registered yet.**
+- **Built:** search, register, the publish wizard (template or folder), naming an existing site, manage, the subname claim page, my names, built-in docs, EN/中文.
+- **Tests:** 12 unit tests, plus 17 browser steps that check the end state on-chain. The gateway renders a site published through the app.
+- **Publish order:** the name is registered first, so the costly site steps can't end up without a name.
 - **Contract change:** DotChip is now ERC721Enumerable, so the app can list names without an indexer.
 - **Gateway:**
   - serves the app on `dotchip.xyz` with a strict CSP;
   - its TapeKit reader now uses `XLAYER_RPCS` when it's set.
 - **Not done yet:**
-  - publishing the app itself to DeWEB (item 6), which needs mainnet;
+  - publishing the app itself to DeWEB (item 6): grant `app.chip` with `grantReserved`, then upload `app/dist` through the app's own **Upload files** flow (about 0.1 OKB). The gateway leaves `app` unblocked for this;
   - the sponsored first transaction (D15);
   - testing with 5 people outside crypto.
 - **Cost found:** the TapeKit container fee is 0.08 OKB, which dominates the cost of a new site (about 0.09 OKB in total).
@@ -227,7 +227,7 @@ Folders:
 3. Manage: records, renew, primary name, subname policy (choose one of the example policies).
 4. Sponsored first transaction (D15), wrong-network detection, explorer links for every step.
 5. EN/中文. Follow TapeKit's DeWEB rules (no off-chain URLs, relative paths).
-6. **Publish the app itself to DeWEB** as `app.chip`.
+6. **Publish the app itself to DeWEB** as `app.chip` (opens at `app.dotchip.xyz`).
 
 **Exit criteria:** 5 people outside crypto each finish the new-site flow in under 10 minutes, unaided, and can say back why it matters.
 

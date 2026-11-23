@@ -172,7 +172,8 @@ export function viewPublish(query) {
 
 async function runPublish(root, { plan, circuit, label, years, spa }) {
   const name = label + '.chip';
-  const keys = [...(circuit ? [] : ['tapeout']), 'open', 'bind', 'files', ...(spa ? ['fallback'] : []), 'register', 'target'];
+  // The name is registered first: it's the cheap step, and holding it means the costly site steps can't end up nameless.
+  const keys = ['register', ...(circuit ? [] : ['tapeout']), 'open', 'bind', 'files', ...(spa ? ['fallback'] : []), 'target'];
   const rows = Object.fromEntries(keys.map((k) => [k, h('li', {}, h('span', { class: 'icon-slot' }, h('i', { class: 'ring' })), h('div', {}, h('div', { class: 'text' }, t('step.' + k, { name, done: 0, total: plan.txs })), h('small', { class: 'muted' }, t('step.' + k + '.d'))))]));
   const box = msgBox();
   const end = h('div', {});
@@ -188,6 +189,14 @@ async function runPublish(root, { plan, circuit, label, years, spa }) {
   let cur = null;
   try {
     const me = S.wallet.account;
+    const node = nodeOf(label);
+    cur = 'register'; mark(cur, 'run');
+    const lk = await S.chain.lookup(label);
+    if (!(sameAddr(lk.owner, me) && lk.live)) {
+      if (!lk.available) throw new Error(t(lk.reserved ? 'search.reserved' : 'search.taken', { name }));
+      await send(S.chain.tx.register(label, me, years, lk.yearly * BigInt(years)));
+    }
+    mark(cur, 'done');
     if (!circuit) {
       cur = 'tapeout'; mark(cur, 'run');
       const c = await S.pub.newCircuit(send, me, { onStep: (s) => mark('tapeout', 'run', s === 'mint' ? t('step.mint') : t('step.tapeout')) });
@@ -216,11 +225,6 @@ async function runPublish(root, { plan, circuit, label, years, spa }) {
       if (fb !== 'index.html') await send(S.pub.fallbackTx(s.container, 'index.html'));
       mark(cur, 'done');
     }
-    const node = nodeOf(label);
-    cur = 'register'; mark(cur, 'run');
-    const lk = await S.chain.lookup(label);
-    if (!(sameAddr(lk.owner, me) && lk.live)) await send(S.chain.tx.register(label, me, years, lk.yearly * BigInt(years)));
-    mark(cur, 'done');
     cur = 'target'; mark(cur, 'run');
     const rec = await S.chain.record(node);
     if (!(rec.target && sameAddr(rec.target.processor, circuit.processor) && rec.target.tokenId === BigInt(circuit.id))) await send(S.chain.tx.setTarget(node, circuit.processor, circuit.id));

@@ -58,7 +58,6 @@ export async function planSite(files) {
     if (/^text\/html/.test(contentType)) {
       const html = new TextDecoder().decode(f.bytes);
       if (/<script[^>]+src=["']?(https?:)?\/\//i.test(html)) warnings.push({ key: 'warn.offchain-script', path });
-      if (/(href|src)=["']\/(?!\/)/i.test(html)) warnings.push({ key: 'warn.absolute-path', path });
     }
   }
   if (!out.some((f) => f.path === 'index.html')) warnings.push({ key: 'warn.no-index' });

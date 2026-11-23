@@ -58,6 +58,7 @@ function walletScript({ rpcUrl, account }) {
   const provider = {
     async request({ method, params = [] }) {
       window.__walletCalls = (window.__walletCalls || 0) + (method === 'eth_sendTransaction' ? 1 : 0);
+      if (method === 'eth_sendTransaction') (window.__walletTo ||= []).push(String(params[0]?.to).toLowerCase());
       if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [acct];
       if (method === 'eth_chainId') return '0xc4';
       if (method === 'wallet_switchEthereumChain') return null;
@@ -144,7 +145,9 @@ await step('publish wizard: template → name → new circuit → live', async (
   await page.getByText('Your site is live at').waitFor({ timeout: 120_000 });
   await shot('3-live');
   const calls = await page.evaluate(() => window.__walletCalls);
-  assert.equal(calls, 7, 'wallet confirmations (mint, tapeout, open, bind, file, register, target)');
+  assert.equal(calls, 7, 'wallet confirmations (register, mint, tapeout, open, bind, file, target)');
+  const first = await page.evaluate(() => window.__walletTo[0]);
+  assert.equal(first, cfg.registrar.toLowerCase(), 'the name is registered before any site step spends OKB');
 });
 
 let target;
@@ -251,6 +254,7 @@ await step('existing site: the holder of 1.2.344 names it in one flow', async ()
   await page.getByPlaceholder('1.2.344').fill('1.2.344');
   await page.getByRole('button', { name: 'Check' }).click();
   await page.getByText(/TapeKit site with 15 files/).waitFor();
+  assert.equal(await page.getByText(/FabX site/).count(), 0, '1.2.344 has no FabX site'); // an empty FabX record once read as a site
   const label = 'who-' + Math.random().toString(36).slice(2, 6);
   await page.getByPlaceholder('Find your name').fill(label);
   await page.getByText(`${label}.chip is available`).waitFor();
@@ -318,7 +322,7 @@ if (process.env.GATEWAY) {
     const realFetch = globalThis.fetch;
     globalThis.fetch = (u, i = {}) => realFetch(u, { ...i, signal: undefined }); // anvil answers pinned-block reads slowly
     const { default: worker } = await import('../../gateway/src/worker.js');
-    const env = { DOTCHIP_ADDRESS: fork.dotchip, XLAYER_RPCS: RPC, TAPEKIT_RPCS: RPC };
+    const env = { DOTCHIP_ADDRESS: fork.dotchip, XLAYER_RPCS: RPC };
     const res = await worker.fetch(new Request(`https://${SITE}.dotchip.xyz/`), env, { waitUntil() {} });
     const body = await res.text();
     assert.equal(res.status, 200, body.slice(0, 300));

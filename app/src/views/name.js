@@ -14,10 +14,11 @@ export async function resolveSiteRef(raw) {
   return { processor, id: ref.id };
 }
 
+/** The circuit's FabX container, if FabX's registry holds a published CID for it (an unpublished container returns ""). */
 export async function fabxSite(processor, id) {
   const container = await S.rpc.call(S.cfg.fabx.opener, 'accountOf(address,uint256)', [processor, id], ['address']);
-  const hex = await S.rpc.call(S.cfg.fabx.sites, 'site(address)', [container]);
-  return hex && hex.length > 130 ? container : null;
+  const [cid] = await S.rpc.call(S.cfg.fabx.sites, 'site(address)', [container], ['string', 'uint256', 'address', 'uint256']);
+  return cid ? container : null;
 }
 
 const field = (label, el, hint) => h('label', { class: 'field' }, h('span', {}, label), el, hint ? h('small', { class: 'muted' }, hint) : null);
