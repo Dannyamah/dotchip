@@ -150,7 +150,7 @@ Folders:
 
 ### Phase 1: Contracts (Nov 20–25)
 
-**Status (23 Nov): deployed to X Layer mainnet and verified on Sourcify** (addresses in `docs/DEPLOYMENTS.md`). The owner still has to accept ownership.
+**Status (23 Nov): deployed to X Layer mainnet and verified on Sourcify** (addresses in `docs/DEPLOYMENTS.md`). Ownership was accepted by the treasury account on 24 Nov.
 - 50 unit tests and 3 invariants pass.
 - A fork test on live X Layer passes.
 - Slither is clean at high and medium severity.

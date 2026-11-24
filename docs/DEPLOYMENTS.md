@@ -12,7 +12,7 @@ Deployed 23 Nov 2026 from deployer `0xe4e3e57e2301d745e92c2969cc52c7df92ba9031`.
 | Policy: allowlist, circuit ID | #4 on #344 |
 | DotChip | `0xEb3736825608665376A5824b180B9028F57D82Dc` (tx `0x1ef2b158…`) |
 | Registrar | `0x8741202b14E805cd01EcEA8E997BB408A5D0317F` (tx `0x55a6cf7c…`) |
-| Owner | `0x78c4b6172397018b814268fd85644fba35fd5449` (two-step transfer pending until it calls `acceptOwnership()`) |
+| Owner | `0x78c4b6172397018b814268fd85644fba35fd5449` (accepted on both contracts on 24 Nov 2026) |
 | Treasury | `0x78c4b6172397018b814268fd85644fba35fd5449` |
 
 Source verified on Sourcify (exact match): [DotChip](https://repo.sourcify.dev/196/0xEb3736825608665376A5824b180B9028F57D82Dc), [Registrar](https://repo.sourcify.dev/196/0x8741202b14E805cd01EcEA8E997BB408A5D0317F). OKLink verification needs an OKLink API key.
