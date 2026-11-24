@@ -61,15 +61,15 @@ const sectionHead = (eyebrow, title, sub) => h('div', { class: 'section-head' },
 function heroArt() {
   return h('div', { class: 'hero-art', 'aria-hidden': 'true' },
     h('div', { class: 'art-browser' },
-      h('div', { class: 'art-bar' }, h('i'), h('i'), h('i'), h('span', { class: 'art-url' }, icon('shield', 13), 'ada.dotchip.xyz')),
+      h('div', { class: 'art-bar' }, h('i'), h('i'), h('i'), h('span', { class: 'art-url' }, icon('shield', 13), 'yourname.dotchip.xyz')),
       h('div', { class: 'art-site' },
-        h('div', { class: 'art-avatar' }, 'A'),
-        h('div', { class: 'art-title' }, 'Ada Lovelace'),
+        h('div', { class: 'art-avatar' }, icon('globe', 32)),
+        h('div', { class: 'art-title' }, t('art.site')),
         h('div', { class: 'art-line' }), h('div', { class: 'art-line short' }),
-        h('div', { class: 'art-link' }, 'Notes'), h('div', { class: 'art-link' }, 'Research'), h('div', { class: 'art-link' }, 'Contact'))),
+        h('div', { class: 'art-link' }, t('art.l1')), h('div', { class: 'art-link' }, t('art.l2')), h('div', { class: 'art-link' }, t('art.l3')))),
     h('div', { class: 'art-card own' },
-      h('div', { class: 'art-card-k' }, t('art.name')), h('div', { class: 'art-card-v' }, 'ada.chip'),
-      h('div', { class: 'art-card-row' }, h('span', { class: 'pill good' }, h('i', { class: 'dot' }), t('status.ok')), h('span', { class: 'mono small muted' }, '0x7a3f…c19e'))),
+      h('div', { class: 'art-card-k' }, t('art.name')), h('div', { class: 'art-card-v' }, 'yourname.chip'),
+      h('div', { class: 'art-card-row' }, h('span', { class: 'pill good' }, h('i', { class: 'dot' }), t('status.ok')), h('span', { class: 'small muted' }, t('art.owner')))),
     h('div', { class: 'art-card verify' }, icon('check', 16), h('div', {}, h('b', {}, t('art.verified')), h('div', { class: 'mono small muted' }, 'SHA-256 · X Layer'))));
 }
 
@@ -97,9 +97,9 @@ export function viewHome() {
 
     h('section', { class: 'strip-band' },
       h('div', { class: 'wrap transform', 'aria-label': t('home.transform') },
-        h('div', { class: 'url before' }, h('span', { class: 'url-k' }, t('home.before')), h('code', {}, '1858-2-323.tapekit.org')),
+        h('div', { class: 'url before' }, h('span', { class: 'url-k' }, t('home.before')), h('code', {}, '1-2-344.tapekit.org')),
         h('span', { class: 'transform-arrow' }, icon('arrow', 22)),
-        h('div', { class: 'url after' }, h('span', { class: 'url-k' }, t('home.after')), h('code', {}, 'ada.dotchip.xyz')))),
+        h('div', { class: 'url after' }, h('span', { class: 'url-k' }, t('home.after')), h('code', {}, 'yourname.dotchip.xyz')))),
 
     h('section', { class: 'band', id: 'how' },
       h('div', { class: 'wrap' },
