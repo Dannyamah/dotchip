@@ -17,6 +17,29 @@ Deployed 23 Nov 2026 from deployer `0xe4e3e57e2301d745e92c2969cc52c7df92ba9031`.
 
 Source verified on Sourcify (exact match): [DotChip](https://repo.sourcify.dev/196/0xEb3736825608665376A5824b180B9028F57D82Dc), [Registrar](https://repo.sourcify.dev/196/0x8741202b14E805cd01EcEA8E997BB408A5D0317F). OKLink verification needs an OKLink API key.
 
+## Live demo: welcome.chip
+
+Registered and published on 3 Dec 2026 by the deployer through the app at dotchip.xyz, the same 7-step flow a user goes through.
+
+| What | Value |
+|---|---|
+| Name | `welcome.chip`, renews by 3 Dec 2027 |
+| Site | https://welcome.dotchip.xyz (TapeKit circuit `5.2.344`, container `0x0207c0076ca6d549cdb671869855f61a9bbd1000`) |
+| Holder | `0xe4e3e57e2301d745e92c2969cc52c7df92ba9031` |
+| Total cost | 0.0892 OKB: name 0.0065, site circuit 0.00262, TapeKit storage 0.08, network fees about 0.00005 |
+
+| Step | Transaction |
+|---|---|
+| 1. Register `welcome.chip` (Registrar) | `0x1b1f185a7353a625fae2e9eee85bd691ac2721d048735c8e6c657be8b74a1bea` |
+| 2. Mint the circuit's NAND | `0xab1f17bbde4f80c30987b0ba520d32817a4deddc0b399d8ae6cde8ae59bdcb6e` |
+| 3. Tape out circuit #5 on processor #344 | `0xb064ef182866f2e275b526ba4359f97a4053bf274ba5708f28a680823ab97a2c` |
+| 4. Open site storage (TapeKit) | `0x8cb988c4b8d2b628eb7a7cc6a53215b4134385bcca7de419b830f63ca20d5544` |
+| 5. Switch the site on (DomainBinding) | `0xcda5c2e7db5b1cf3f233b64963ee02de6d35bf7ccdea1e1121d9ba774781b2ca` |
+| 6. Write `index.html` (SiteRegistry) | `0xb771973b6162b0cecd9fb740949d42887b39d7f25bb086446878dc42f519d2a5` |
+| 7. Point `welcome.chip` at the site (DotChip) | `0x57acb9d3641c86fe1b11d27633c1ca00a4df59fb640cfc5a9e4336212a73644f` |
+
+Check it yourself: `curl -sI https://welcome.dotchip.xyz/` returns `x-tape-name: 5.2.344.tape` and `x-tape-verified: 1`, which means the gateway checked the file against its on-chain SHA-256. `gateway/test/smoke.mjs` checks the same thing on every run.
+
 ## Runbook
 
 Rehearsed in full on a local fork of X Layer (20 Nov 2026). `dev/fork.sh` repeats steps 1–2 on a fresh fork in about a minute.
@@ -61,9 +84,9 @@ Rehearsed in full on a local fork of X Layer (20 Nov 2026). `dev/fork.sh` repeat
      ```
 
 7. **Smoke-test on mainnet:**
-   - publish a template site through the app;
-   - open `<name>.dotchip.xyz`;
-   - claim a subname through the allowlist policy from a second wallet.
+   - publish a template site through the app (done 3 Dec 2026: `welcome.chip`, above);
+   - open `<name>.dotchip.xyz` (done: https://welcome.dotchip.xyz);
+   - claim a subname through the allowlist policy from a second wallet (not yet done on mainnet; covered by the fork e2e test).
 
 ## Yearly prices (fixed in this Registrar)
 
