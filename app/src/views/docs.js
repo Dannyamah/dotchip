@@ -115,7 +115,7 @@ export function viewDocs(param) {
     sections.map((d) => h('section', { class: 'doc-section', id: `doc-${d.id}` },
       h('h2', {}, h('a', { class: 'anchor', href: `#/docs/${d.id}`, 'aria-label': L('Link to this section', '本节链接') }, '#'), d.title),
       d.blocks.map(block))),
-    h('div', { class: 'doc-foot muted small' }, L('Found something wrong or unclear? ', '发现错误或不清楚的地方？'), ext('https://github.com/Dannyamah/tapeout-dotchip/issues', L('Open an issue on GitHub', '在 GitHub 上提 issue')), '.'));
+    h('div', { class: 'doc-foot muted small' }, L('Found something wrong or unclear? ', '发现错误或不清楚的地方？'), ext('https://github.com/Dannyamah/dotchip/issues', L('Open an issue on GitHub', '在 GitHub 上提 issue')), '.'));
   const root = h('div', { class: 'wrap page docs' }, h('aside', { class: 'doc-side' }, toc), body);
 
   // Scroll to the requested section and keep the contents highlight in sync while reading.

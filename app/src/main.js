@@ -74,7 +74,7 @@ function renderFooter() {
       h('div', {}, h('b', {}, t('foot.chain')),
         S.chain.deployed && !c.local ? ext(addrLink(c.dotchip), t('foot.contract')) : null,
         S.chain.deployed && !c.local ? ext(addrLink(c.registrar), t('foot.registrar')) : null,
-        ext('https://github.com/Dannyamah/tapeout-dotchip', 'GitHub')),
+        ext('https://github.com/Dannyamah/dotchip', 'GitHub')),
       h('div', {}, h('b', {}, t('foot.help')), h('a', { href: '#/docs' }, t('nav.docs')), h('a', { href: '#/', onclick: (e) => jump(e, 'faq') }, 'FAQ'), h('a', { href: `mailto:abuse@${c.gatewayDomain}` }, t('foot.abuse')), h('a', { href: '#/admin' }, t('foot.admin'))))));
 }
 
