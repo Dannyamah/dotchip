@@ -45,7 +45,11 @@ async function renderHeader() {
       S.cfg.local && acct && window.forkWallet ? h('button', { class: 'btn ghost sm hide-sm', title: 'Fork test wallet', onclick: () => window.forkWallet.newAccount() }, t('fork.new')) : null,
       h('button', { class: 'btn ghost sm lang', onclick: () => { setLang(getLang() === 'zh' ? 'en' : 'zh'); renderHeader(); renderFooter(); route(); } }, t('nav.lang')),
       acct
-        ? h('a', { class: 'btn ghost sm acct', href: '#/me', title: acct }, h('i', { class: 'dot' }), who)
+        ? h('details', { class: 'acct-menu', id: 'acct-menu' },
+          h('summary', { class: 'btn ghost sm acct', title: acct }, h('i', { class: 'dot' }), who),
+          h('div', { class: 'menu-panel', onclick: (e) => { if (e.target.closest('a, button')) document.getElementById('acct-menu')?.removeAttribute('open'); } },
+            h('a', { href: '#/me' }, t('nav.me')),
+            h('button', { class: 'link-btn', onclick: () => S.wallet.disconnect() }, t('nav.disconnect'))))
         : h('button', { class: 'btn primary sm', onclick: connectFlow }, t('nav.connect')),
       h('details', { class: 'menu', id: 'menu' }, h('summary', { 'aria-label': t('nav.menu') }, icon('menu', 22)),
         h('nav', { class: 'menu-panel', onclick: (e) => { if (e.target.closest('a')) document.getElementById('menu')?.removeAttribute('open'); } }, navLinks(),
@@ -111,6 +115,7 @@ async function boot() {
   nav.header = renderHeader;
   setHeaderHook(renderHeader);
   S.wallet.onChange(() => { renderHeader(); route(); });
+  document.addEventListener('click', (e) => { const m = document.getElementById('acct-menu'); if (m?.open && !m.contains(e.target)) m.removeAttribute('open'); });
   renderHeader();
   renderFooter();
   window.addEventListener('hashchange', route);

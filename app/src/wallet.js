@@ -74,15 +74,27 @@ export function createWallet({ rpc, chain }) {
   let account = null;
   const listeners = new Set();
   const emit = () => listeners.forEach((f) => f({ account, provider }));
+  // One set of wallet listeners at a time, removed on disconnect, so a disconnected wallet can't push an
+  // account back in and reconnecting doesn't stack duplicate handlers.
+  let watching = null;
+  const onAccounts = (a) => { account = a?.[0]?.toLowerCase() || null; emit(); };
+  const onChain = () => emit();
+  function watch(p) { p.on?.('accountsChanged', onAccounts); p.on?.('chainChanged', onChain); watching = p; }
+  function unwatch() {
+    if (!watching) return;
+    watching.removeListener?.('accountsChanged', onAccounts);
+    watching.removeListener?.('chainChanged', onChain);
+    watching = null;
+  }
 
   async function connect(choice) {
     const w = choice || listWallets()[0];
     if (!w) throw new Error(t('err.no-wallet'));
+    unwatch();
     provider = w.provider;
     const accts = await provider.request({ method: 'eth_requestAccounts' });
     account = accts?.[0]?.toLowerCase() || null;
-    provider.on?.('accountsChanged', (a) => { account = a?.[0]?.toLowerCase() || null; emit(); });
-    provider.on?.('chainChanged', () => emit());
+    watch(provider);
     try { localStorage.setItem('dotchip.wallet', w.id); } catch {}
     emit();
     return account;
@@ -136,7 +148,7 @@ export function createWallet({ rpc, chain }) {
     get account() { return account; },
     get connected() { return !!account; },
     onChange: (f) => (listeners.add(f), () => listeners.delete(f)),
-    disconnect() { account = null; provider = null; try { localStorage.removeItem('dotchip.wallet'); } catch {} emit(); },
+    disconnect() { unwatch(); account = null; provider = null; try { localStorage.removeItem('dotchip.wallet'); } catch {} emit(); },
     async reconnect() {
       let id; try { id = localStorage.getItem('dotchip.wallet'); } catch {}
       if (!id) return null;

@@ -315,6 +315,18 @@ await step('mobile width: no horizontal scroll', async () => {
   }
 });
 
+await step('disconnect from the account menu, and it sticks after a reload', async () => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto(BASE);
+  await page.locator('#acct-menu summary').click();
+  await page.locator('#acct-menu').getByRole('button', { name: 'Disconnect' }).click();
+  await page.getByRole('button', { name: 'Connect wallet' }).waitFor();
+  await page.reload();
+  await page.getByRole('heading', { level: 1 }).waitFor();
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('#who').count(), 0, 'reconnected by itself after disconnect');
+});
+
 await step('no page errors', async () => { assert.deepEqual(errors, []); });
 
 if (process.env.GATEWAY) {

@@ -79,6 +79,12 @@ p { margin: 0 0 12px; }
 .nav-desktop a.on { color: var(--ink); background: var(--surface-2); }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .acct { gap: 8px; }
+.acct-menu { position: relative; }
+.acct-menu summary { list-style: none; cursor: pointer; }
+.acct-menu summary::-webkit-details-marker { display: none; }
+.acct-menu .menu-panel { min-width: 180px; z-index: 20; }
+.acct-menu .menu-panel a { color: var(--muted); font-weight: 500; padding: 8px 12px; border-radius: 10px; font-size: 15px; }
+.acct-menu .menu-panel a:hover { color: var(--ink); background: var(--surface-2); text-decoration: none; }
 .acct .dot { color: var(--ok); }
 .menu { display: none; position: relative; }
 .menu summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line-2); color: var(--ink); background: var(--surface); }
