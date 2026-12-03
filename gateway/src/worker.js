@@ -10,7 +10,7 @@
 // for a fork or a private node).
 // Site reading and verification use TapeKit's kernel (MIT, vendored), the same code as TapeKit's own server tier.
 import { KernelError, InputError } from '../vendor/tapekit-kernel/index.js';
-import { getKernel, rpcsOf } from './site-reader.js';
+import { getKernel, rpcsOf, siteInput } from './site-reader.js';
 import { fileResponse, docPage } from './tapekit-serve.js';
 import { RESERVED, fabxUrl } from './names.js';
 import { ROOT_DOMAIN, labelOf } from './host.js';
@@ -60,9 +60,10 @@ function profile(label, r, note) {
 
 // ---------------------------------------------------------------- TapeKit proxy
 
-async function serveTapekit(url, label, input, env) {
+async function serveTapekit(url, label, processor, tokenId, env) {
   const k = getKernel(env);
-  const res = await k.resolve(input);
+  let res = await k.resolve(siteInput(processor, tokenId));
+  if (res.status === 'ok' && String(res.circuits).toLowerCase() !== String(processor).toLowerCase()) res = await k.resolve(`${processor}#${tokenId}`);
   if (res.status !== 'ok') return { res, response: null };
   const site = await k.openSite(res);
   if (!site.manifest.paths.length) return { res, response: null };
@@ -94,8 +95,7 @@ async function handleName(url, label, env) {
   if (r.status === 'missing') return profile(label, r, 'The circuit this name points at no longer exists.');
 
   // ok or listed: find the site. TapeKit first (served under the name), then FabX (redirect).
-  const input = `${r.processor}#${r.tokenId}`;
-  const [tk, fx] = await Promise.allSettled([serveTapekit(url, label, input, env), fabxSite({ rpcs }, r.processor, r.tokenId)]);
+  const [tk, fx] = await Promise.allSettled([serveTapekit(url, label, r.processor, r.tokenId, env), fabxSite({ rpcs }, r.processor, r.tokenId)]);
   if (tk.status === 'fulfilled' && tk.value.response) return tk.value.response;
   if (fx.status === 'fulfilled' && fx.value) return redirect(fabxUrl(fx.value.container) + url.pathname + url.search, label);
   if (tk.status === 'rejected' && tk.reason instanceof KernelError) throw tk.reason; // chain trouble, not "no site"

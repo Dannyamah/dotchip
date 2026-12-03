@@ -20,3 +20,18 @@ export const getKernel = (env) => {
     ...(rpcs ? { rpcUrls: { 196: rpcs }, quorum: 1 } : { rpcUrls: { 196: SITE_RPCS } }),
   }));
 };
+
+// The kernel can only turn a processor address into its number by scanning the TapeOut factory one index at a
+// time (about 1,700 reads for #344), which no Worker request survives. For processors we know, ask by number
+// instead ("5.2.344"): two reads. Checked on-chain with cpuAt() on 3 Dec 2026; serveTapekit still compares the
+// processor the kernel resolved with the one in the name's record, so a wrong entry can't serve another site.
+export const KNOWN_CPUS = new Map([
+  ['0x5fe2caecced2f8c31ef73bbb0f0cee03f9bed279', 344], // TapeKit sites (DotChip publishes here)
+  ['0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6', 323], // FabX
+]);
+
+/** Kernel input for a circuit: its short name when the processor is known, otherwise "0xProcessor#id". */
+export function siteInput(processor, tokenId) {
+  const cpu = KNOWN_CPUS.get(String(processor).toLowerCase());
+  return cpu == null ? `${processor}#${tokenId}` : `${tokenId}.2.${cpu}`;
+}

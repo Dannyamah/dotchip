@@ -37,6 +37,20 @@ await t('POST is refused', async () => assert.equal((await worker.fetch(new Requ
 await t('missing config is an explicit error, not a silent fallback', async () => assert.equal((await get('https://ada.dotchip.xyz/', {})).status, 500));
 
 // The production site reader: TapeKit's live sample 1.2.344, verified on two independent operators.
+// welcome.chip is the live demo name (published 3 Dec 2026 to 5.2.344). Cloudflare caps a request at 50
+// subrequests on the free plan; resolving a processor by address once took ~1,700 and every site 502'd.
+await t('live demo name is served verified, within the Worker subrequest limit', async () => {
+  const real = globalThis.fetch; let n = 0;
+  globalThis.fetch = (u, i) => { n++; return real(u, i); };
+  try {
+    const r = await get('https://welcome.dotchip.xyz/');
+    assert.equal(r.status, 200, (await r.clone().text()).slice(0, 200));
+    assert.equal(r.headers.get('x-tape-verified'), '1');
+    assert.equal(r.headers.get('x-tape-name'), '5.2.344.tape');
+    assert.ok(n <= 50, `${n} subrequests`);
+  } finally { globalThis.fetch = real; }
+});
+
 const readIndex = async (k) => { const s = await k.openSite(await k.resolve('1.2.344')); return s.get('/'); };
 await t('site reader verifies 1.2.344 on the production node list', async () => {
   const f = await readIndex(createKernel({ networks: [XLAYER_MAINNET], rpcUrls: { 196: SITE_RPCS } }));
